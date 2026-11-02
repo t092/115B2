@@ -4,9 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>歷史闖關學習樂園</title>
-  <meta name="description" content="國中歷史互動學習：課程闖關、朝代推箱子與絲路小商人。">
+  <meta name="description" content="國中歷史互動學習：課程教材、課程闖關、朝代推箱子與絲路小商人。">
   <link rel="stylesheet" href="silklemmings/hub-compact.css">
   <link rel="stylesheet" href="teacher-entry.css">
+  <style>
+    .card.lesson { grid-column: span 12; }
+    .card.lesson::before { background: #8a6bbd; }
+    .card.lesson .icon { background: #f0eaff; }
+    .card.lesson .tag { background: #f0eaff; color: #6b4f9f; }
+    .card.lesson a { background: #8a6bbd; }
+    @media (max-width: 720px) {
+      .card.lesson { grid-column: auto; }
+    }
+  </style>
 </head>
 <body>
   <main class="hub">
@@ -39,6 +49,12 @@
         <h2>絲路小商人</h2>
         <p>護送商隊穿越風沙，往返絲路貿易。通關總金額就是分數。</p>
         <a id="btnEnterSilklemmings" href="silklemmings/index.html">商隊出發 <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="card lesson">
+        <div class="card-top"><span class="icon" aria-hidden="true">🏝️</span><span class="tag">二上第 3 課 · 課程教材</span></div>
+        <h2>宋元多民族並立的時期</h2>
+        <p>探索宋、遼、金、元的政權互動，以及宋元時期的經濟貿易與文化交流。</p>
+        <a id="btnEnterL3Note" href="l3note/island.html">進入課程教材 <span aria-hidden="true">→</span></a>
       </article>
     </section>
     <p class="note">學習帳號可登錄成績；訪客也能遊玩，不紀錄成績。</p>
