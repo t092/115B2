@@ -13,8 +13,48 @@
     .card.lesson .icon { background: #f0eaff; }
     .card.lesson .tag { background: #f0eaff; color: #6b4f9f; }
     .card.lesson a { background: #8a6bbd; }
+    .card.lesson.l4::before { background: #c96a4b; }
+    .card.lesson.l4 .icon { background: #fdeee8; }
+    .card.lesson.l4 .tag { background: #fdeee8; color: #a94e33; }
+    .card.lesson.l4 a { background: #c96a4b; }
     @media (max-width: 720px) {
       .card.lesson { grid-column: auto; }
+    }
+
+    /* ===== 段考範圍 ===== */
+    .hub { padding-bottom: 96px; }
+    /* 主頁下方只保留段考兩欄，避免其他主題卡片跑到欄位下方。 */
+    .grid { display: none; }
+    .exam { display: grid; grid-template-columns: 280px minmax(0, 1fr); grid-template-areas: "menu panels"; gap: 22px; margin: 0 0 30px; align-items: start; }
+    .exam__panel, .exam__menu { background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+    .exam__menu { grid-area: menu; min-width: 0; padding: 18px; position: sticky; top: 18px; }
+    .exam__panels { grid-area: panels; min-width: 0; width: 100%; }
+    .exam__panel { width: 100%; min-width: 0; padding: 26px; }
+    .exam__panel[hidden] { display: none !important; }
+    .exam__title { margin: 0 0 2px; font-size: 27px; }
+    .exam__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+    .exam__item { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: #f9fcfd; }
+    .exam__item__icon { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 14px 18px 14px 18px; background: #e5f6fb; font-size: 27px; }
+    .exam__item__text { flex: 1 1 240px; min-width: 0; }
+    .exam__item h3 { margin: 0 0 2px; font-size: 20px; line-height: 1.4; }
+    .exam__item p { margin: 0; color: var(--muted); font-size: 15.5px; }
+    .exam__item a { display: inline-flex; align-items: center; gap: 8px; flex: none; padding: 11px 18px; border-radius: 12px; background: var(--ocean); color: #fff; text-decoration: none; font-size: 16px; font-weight: bold; transition: filter .2s ease, transform .2s ease; }
+    .exam__item a:hover { filter: brightness(.96); transform: translateY(-2px); }
+    .exam__item a:focus-visible { outline: 3px solid #20364d; outline-offset: 3px; }
+    .exam__btns { display: grid; gap: 10px; }
+    .exam__btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; width: 100%; min-height: 58px; padding: 10px 14px; border: 2px solid #cfe3ea; border-radius: 14px; background: #f6fbfd; color: #20364d; font-family: inherit; text-align: left; cursor: pointer; transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease; }
+    .exam__btn__label { font-size: 21px; font-weight: bold; line-height: 1.25; }
+    .exam__btn:hover { border-color: #409fc9; background: #eaf6fb; transform: translateY(-2px); }
+    .exam__btn:focus-visible { outline: 3px solid #20364d; outline-offset: 3px; }
+    .exam__btn[aria-pressed="true"] { background: #409fc9; border-color: #28769a; color: #fff; box-shadow: 0 10px 20px rgba(54, 104, 126, .24); }
+    @media (max-width: 960px) {
+      .exam { grid-template-columns: 1fr; grid-template-areas: "menu" "panels"; }
+      .exam__menu { position: static; }
+    }
+    @media (max-width: 720px) {
+      .exam__panel { padding: 20px; }
+      .exam__btn__label { font-size: 20px; }
+      .exam__btn { min-height: 56px; }
     }
   </style>
 </head>
@@ -25,6 +65,89 @@
       <h1>歷史闖關學習樂園</h1>
       <p>選一個主題，開始今天的歷史挑戰。</p>
     </header>
+
+    <section class="exam" id="exam-scope" aria-label="段考範圍">
+      <aside class="exam__menu" aria-label="段考選單">
+        <div class="exam__btns" role="group" aria-label="選擇段考">
+          <button type="button" class="exam__btn" data-exam="exam1" aria-pressed="false">
+            <span class="exam__btn__label">一次段考</span>
+          </button>
+          <button type="button" class="exam__btn" data-exam="exam2" aria-pressed="false">
+            <span class="exam__btn__label">二次段考</span>
+          </button>
+          <button type="button" class="exam__btn" data-exam="exam3" aria-pressed="false">
+            <span class="exam__btn__label">三次段考</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="exam__panels">
+        <section class="exam__panel" data-panel="exam1" hidden>
+          <h2 class="exam__title">一次段考</h2>
+          <ul class="exam__list">
+            <li class="exam__item">
+              <span class="exam__item__icon" aria-hidden="true">🏛️</span>
+              <span class="exam__item__text">
+                <h3>第一課 · 商周至隋唐的國家與社會</h3>
+                <p>透過迷宮與問答認識制度變遷。</p>
+              </span>
+              <a href="G2B3/index.html">進入第 1 課 <span aria-hidden="true">→</span></a>
+            </li>
+            <li class="exam__item">
+              <span class="exam__item__icon" aria-hidden="true">🧭</span>
+              <span class="exam__item__text">
+                <h3>第二課 · 商周至隋唐的民族與文化</h3>
+                <p>從民族互動到文化交流，在闖關中理解歷史。</p>
+              </span>
+              <a href="G2B3L21/index.html">進入第 2 課 <span aria-hidden="true">→</span></a>
+            </li>
+            <li class="exam__item">
+              <span class="exam__item__icon" aria-hidden="true">🧩</span>
+              <span class="exam__item__text">
+                <h3>朝代順序 · 推箱子</h3>
+                <p>推動朝代方塊，排出中國歷史的時間順序。</p>
+              </span>
+              <a href="DynaSoKOBAN/index.html">開始推箱子 <span aria-hidden="true">→</span></a>
+            </li>
+            <li class="exam__item">
+              <span class="exam__item__icon" aria-hidden="true">🐪</span>
+              <span class="exam__item__text">
+                <h3>絲路小商人</h3>
+                <p>護送商隊穿越風沙，往返絲路貿易。</p>
+              </span>
+              <a href="silklemmings/index.html">商隊出發 <span aria-hidden="true">→</span></a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="exam__panel" data-panel="exam2" hidden>
+          <h2 class="exam__title">二次段考</h2>
+          <ul class="exam__list">
+            <li class="exam__item">
+              <span class="exam__item__icon" aria-hidden="true">🏝️</span>
+              <span class="exam__item__text">
+                <h3>第三課 · 宋元多民族並立的時期</h3>
+                <p>宋、遼、金、元的政權互動，以及宋元時期的經濟貿易與文化交流。</p>
+              </span>
+              <a href="l3note/island.html">進入課程教材 <span aria-hidden="true">→</span></a>
+            </li>
+            <li class="exam__item">
+              <span class="exam__item__icon" aria-hidden="true">🏯</span>
+              <span class="exam__item__text">
+                <h3>第四課 · 明清時期東亞世界的變動</h3>
+                <p>明清帝國的建立與擴張、對外貿易與全球經濟網絡，以及東亞與西方文化交流。</p>
+              </span>
+              <a href="l4note/island-offline.html">進入課程教材 <span aria-hidden="true">→</span></a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="exam__panel" data-panel="exam3" hidden>
+          <h2 class="exam__title">三次段考</h2>
+        </section>
+      </div>
+    </section>
+
     <section class="grid" aria-label="學習遊戲">
       <article class="card">
         <div class="card-top"><span class="icon" aria-hidden="true">🏛️</span><span class="tag">二上第 1 課 · 5 道關卡</span></div>
@@ -56,7 +179,15 @@
         <p>探索宋、遼、金、元的政權互動，以及宋元時期的經濟貿易與文化交流。</p>
         <a id="btnEnterL3Note" href="l3note/island.html">進入課程教材 <span aria-hidden="true">→</span></a>
       </article>
+      <article class="card lesson l4">
+        <div class="card-top"><span class="icon" aria-hidden="true">🏯</span><span class="tag">二上第 4 課 · 課程教材</span></div>
+        <h2>明清時期東亞世界的變動</h2>
+        <p>探索明清帝國的建立與擴張、對外貿易與全球經濟網絡，以及東亞世界與西方的文化交流。</p>
+        <a id="btnEnterL4Note" href="l4note/island-offline.html">進入課程教材 <span aria-hidden="true">→</span></a>
+      </article>
     </section>
+
+
     <p class="note">學習帳號可登錄成績；訪客也能遊玩，不紀錄成績。</p>
     <footer>國中歷史數位互動學習平台</footer>
   </main>
@@ -65,5 +196,37 @@
     <span>教師管理</span>
     <span class="teacher-entry__arrow" aria-hidden="true">↗</span>
   </a>
+  <script>
+    (function () {
+      /* 依日期判斷預設：8/1–10/12 一次、10/13–11/30 二次、12/1 起三次 */
+      function defaultExam(now) {
+        var m = now.getMonth() + 1;
+        var d = now.getDate();
+        if (m === 8 || m === 9 || (m === 10 && d <= 12)) return 'exam1';
+        if ((m === 10 && d >= 13) || m === 11) return 'exam2';
+        return 'exam3';
+      }
+
+      var buttons = Array.prototype.slice.call(document.querySelectorAll('.exam__btn'));
+      var panels = Array.prototype.slice.call(document.querySelectorAll('[data-panel]'));
+
+      function select(key) {
+        buttons.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-exam') === key ? 'true' : 'false');
+        });
+        panels.forEach(function (panel) {
+          panel.hidden = panel.getAttribute('data-panel') !== key;
+        });
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          select(btn.getAttribute('data-exam'));
+        });
+      });
+
+      select(defaultExam(new Date()));
+    })();
+  </script>
 </body>
 </html>
