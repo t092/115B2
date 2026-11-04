@@ -85,6 +85,11 @@
   #panel .kicker .pager{
     font-size:12px;letter-spacing:.04em;color:rgba(255,255,255,.6);font-weight:500;
   }
+  #panel .kicker .theme-tag{
+    display:inline-block;padding:2px 10px;border-radius:999px;line-height:1.5;
+    font-size:11.5px;letter-spacing:.08em;font-weight:700;
+    background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);
+  }
   #panel h2{
     font-size:clamp(22px,2.3vw,33px);line-height:1.3;font-weight:800;
     letter-spacing:.01em;text-shadow:0 2px 12px rgba(0,0,0,.18);
@@ -450,6 +455,43 @@ const SHORT = {
 };
 Object.keys(SHORT).forEach(id=>{ if(byId[id]) byId[id].shortTitle = SHORT[id]; });
 
+/* 章節主題：決定分島上要長出什麼樣的建築
+   politics（政治史）→ 官署、軍隊
+   economy（社會經濟史）→ 市場、攤販、庶民房屋
+   culture（文化交流）→ 學校、實驗室／工坊、寺塔、觀星台 */
+const THEME = {
+  '3-1':'politics', '3-2':'economy', '3-3':'culture',
+  '3-1-1':'politics','3-1-2':'politics','3-1-3':'politics',
+  '3-1-4':'politics','3-1-5':'politics','3-1-6':'politics',
+  '3-2-1':'economy','3-2-2':'economy','3-2-3':'economy',
+  '3-3-1':'culture','3-3-2':'culture','3-3-3':'culture',
+  '3-3-4':'culture','3-3-5':'culture'
+};
+/* 更細的主題樣貌，讓同主題的分島也有各自特色 */
+const MOTIF = {
+  '3-1-1':'court',      // 遼：汗庭
+  '3-1-2':'court',      // 北宋：朝廷
+  '3-1-3':'court',      // 變法與黨爭：朝堂
+  '3-1-4':'army',       // 金國：軍營
+  '3-1-5':'court',      // 南宋：偏安朝廷
+  '3-1-6':'army',       // 蒙古：鐵騎營地
+  '3-2-1':'farm',       // 經濟背景：農田
+  '3-2-2':'market',     // 商業貿易：市集
+  '3-2-3':'port',       // 市舶司與驛站：港市
+  '3-3-1':'school',     // 理學：書院
+  '3-3-2':'lab',        // 科技：工坊實驗
+  '3-3-3':'temple',     // 宗教交流：寺塔
+  '3-3-4':'observatory',// 伊斯蘭文化：觀星台
+  '3-3-5':'workshop'    // 活字印刷：印刷工坊
+};
+const THEME_LABEL = { politics:'政治史', economy:'社會經濟史', culture:'文化交流', neutral:'' };
+Object.keys(THEME).forEach(id=>{
+  if(byId[id]){
+    byId[id].theme = THEME[id];
+    if(MOTIF[id]) byId[id].motif = MOTIF[id];
+  }
+});
+
 const R1 = 28, R2 = 19;
 const islandRadius = {0:6, 1:4.2, 2:2.9};
 const islandHeight = {0:2.2, 1:1.7, 2:1.3};
@@ -680,6 +722,357 @@ function makeYurt(parent, x, z, y, s, faceAngle){
   return g;
 }
 
+/* =========================================================
+   5a. 主題建築：依章節主題妝點每個分島
+   政治史 → 官署＋軍隊；社會經濟史 → 市場＋攤販＋庶民房屋；
+   文化史 → 學校／實驗室／寺塔／觀星台
+   ========================================================= */
+const TC = {
+  plaster:'#efe6d3', stone:'#cfc7b6', plaza:'#ded4bc',
+  tile:'#46565f', tile2:'#5b6a72', eave:'#7b5a3d',
+  pillar:'#a8623c', wood:'#8a5c3a', wood2:'#a97c4d',
+  gold:'#e0b030', red:'#c0392b', blue:'#2f6fb5', green:'#2f8f5b',
+  tent:'#e9dfc6', tent2:'#d8c9a2', thatch:'#c2a86a',
+  crop:'#7fae3f', crop2:'#d9b23f', metal:'#b9bec5', dome:'#9cc0cd',
+  sail:'#f4ecd8'
+};
+
+const clothMats = {};
+function clothMat(c){
+  if(!clothMats[c]) clothMats[c] = new THREE.MeshStandardMaterial({color:c, side:THREE.DoubleSide, roughness:.85});
+  return clothMats[c];
+}
+function prop(root, x, y, z, rotY){
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  if(rotY) g.rotation.y = rotY;
+  root.add(g);
+  return g;
+}
+function pBox(g, w,h,d, color, x,y,z){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat(color));
+  m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+}
+function pCyl(g, rt,rb,h, color, x,y,z, seg){
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h, seg||10), mat(color));
+  m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+}
+function pCone(g, r,h,seg, color, x,y,z, ry){
+  const m = new THREE.Mesh(new THREE.ConeGeometry(r,h,seg||6), mat(color));
+  m.position.set(x,y,z); if(ry) m.rotation.y = ry;
+  m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+}
+function pCloth(g, w,h, color, x,y,z){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h), clothMat(color));
+  m.position.set(x,y,z); m.castShadow = true; g.add(m); return m;
+}
+/* 圓環（渾天儀、車輪等） */
+function pRing(g, r,t, color, x,y,z){
+  const m = new THREE.Mesh(new THREE.TorusGeometry(r,t,6,20), mat(color));
+  m.position.set(x,y,z); m.castShadow = true; g.add(m); return m;
+}
+
+/* ── 人物：士兵（頭盔＋長矛）、攤販（斗笠）、學子（書卷） ── */
+function makePerson(root, x, y, z, s, rotY, color, acc){
+  const g = prop(root, x, y, z, rotY);
+  const a = Array.isArray(acc) ? acc : (acc ? [acc] : []);
+  pCyl(g, 0.075*s, 0.115*s, 0.5*s, color, 0, 0.25*s, 0, 8);
+  const head = new THREE.Mesh(G.sphere, mat(walkerSkin));
+  head.scale.setScalar(0.125*s); head.position.y = 0.56*s; head.castShadow = true; g.add(head);
+  if(a.includes('helm')) pCone(g, 0.15*s, 0.17*s, 8, TC.metal, 0, 0.65*s, 0);
+  if(a.includes('spear')){
+    pCyl(g, 0.012*s,0.012*s,1.15*s, TC.wood2, 0.17*s, 0.58*s, 0, 5);
+    pCone(g, 0.038*s,0.13*s,6, TC.metal, 0.17*s, 1.2*s, 0);
+  }
+  if(a.includes('hat')) pCyl(g, 0.17*s,0.02*s,0.06*s, TC.thatch, 0, 0.63*s, 0, 10);
+  if(a.includes('scroll')) pBox(g, 0.14*s,0.1*s,0.03*s, '#f6efdc', 0.16*s, 0.42*s, 0.06*s);
+  return g;
+}
+
+/* ── 政治史：官署（衙門／宮殿） ── */
+function makeOfficeHall(root, x, y, z, s, rotY){
+  const g = prop(root, x, y, z, rotY);
+  pBox(g, 1.7*s, 0.24*s, 1.3*s, TC.stone, 0, 0.12*s, 0);      // 台基
+  pBox(g, 1.5*s, 0.06*s, 1.1*s, TC.plaza, 0, 0.27*s, 0);      // 月台
+  pBox(g, 1.34*s, 0.66*s, 0.98*s, TC.plaster, 0, 0.62*s, 0);  // 屋身
+  for(const sx of [-0.56,0,0.56]) for(const sz of [-0.4,0.4])
+    pCyl(g, 0.05*s,0.055*s,0.66*s, TC.pillar, sx*s, 0.62*s, sz*s, 8);
+  pCone(g, 1.12*s, 0.44*s, 4, TC.tile, 0, 1.16*s, 0, Math.PI/4);   // 下簷
+  pCone(g, 0.70*s, 0.36*s, 4, TC.tile2, 0, 1.5*s, 0, Math.PI/4);   // 上簷
+  pCyl(g, 0.04*s,0.07*s,0.22*s, TC.gold, 0, 1.76*s, 0, 8);         // 金頂
+  pBox(g, 0.3*s, 0.42*s, 0.05*s, TC.wood, 0, 0.42*s, 0.51*s);      // 門
+  pBox(g, 0.5*s, 0.16*s, 0.04*s, TC.gold, 0, 0.8*s, 0.51*s);       // 匾額
+  pBox(g, 0.14*s,0.18*s,0.14*s, TC.stone, -0.85*s, 0.29*s, 0.62*s);// 石獅
+  pBox(g, 0.14*s,0.18*s,0.14*s, TC.stone,  0.85*s, 0.29*s, 0.62*s);
+  return g;
+}
+
+/* 旗幟（衙門／軍營前） */
+function makeBanner(root, x, y, z, s, color){
+  const g = prop(root, x, y, z, 0);
+  pCyl(g, 0.02*s,0.025*s,1.7*s, TC.wood, 0, 0.85*s, 0, 6);
+  pCloth(g, 0.4*s, 0.52*s, color, 0.22*s, 1.35*s, 0);
+  pCone(g, 0.05*s, 0.12*s, 6, TC.gold, 0, 1.74*s, 0);
+  return g;
+}
+
+/* 軍營帳篷 */
+function makeTent(root, x, y, z, s, rotY, color){
+  const g = prop(root, x, y, z, rotY);
+  pCone(g, 0.5*s, 0.72*s, 4, color||TC.tent, 0, 0.36*s, 0, Math.PI/4);
+  pBox(g, 0.22*s, 0.3*s, 0.05*s, TC.wood, 0, 0.15*s, 0.34*s);
+  return g;
+}
+
+/* 望樓（軍營） */
+function makeWatchtower(root, x, y, z, s){
+  const g = prop(root, x, y, z, 0);
+  for(const sx of [-0.22,0.22]) for(const sz of [-0.22,0.22])
+    pCyl(g, 0.035*s,0.045*s,1.5*s, TC.wood, sx*s, 0.75*s, sz*s, 6);
+  pBox(g, 0.66*s,0.08*s,0.66*s, TC.wood2, 0, 1.0*s, 0);
+  pBox(g, 0.62*s,0.08*s,0.62*s, TC.wood2, 0, 1.5*s, 0);
+  pCone(g, 0.56*s,0.34*s,4, TC.tile, 0, 1.9*s, 0, Math.PI/4);
+  return g;
+}
+
+/* ── 社會經濟史：市場攤販 ── */
+function makeStall(root, x, y, z, s, rotY, color){
+  const g = prop(root, x, y, z, rotY);
+  pBox(g, 0.86*s, 0.07*s, 0.5*s, TC.wood2, 0, 0.34*s, 0);   // 檯面
+  for(const sx of [-0.38,0.38]) for(const sz of [-0.2,0.2]){
+    pCyl(g, 0.022*s,0.026*s,0.34*s, TC.wood, sx*s, 0.17*s, sz*s, 6);
+    pCyl(g, 0.022*s,0.026*s,0.62*s, TC.wood, sx*s, 0.67*s, sz*s, 6);
+  }
+  pBox(g, 0.98*s, 0.05*s, 0.7*s, color||TC.red, 0, 1.0*s, 0);   // 遮棚
+  pCloth(g, 0.98*s, 0.13*s, color||TC.red, 0, 0.9*s, 0.36*s);   // 棚簷
+  const cols = [TC.crop2, TC.crop, TC.pillar, TC.stone];
+  for(let i=0;i<4;i++)
+    pBox(g, 0.11*s,0.11*s,0.11*s, cols[i], (-0.28+i*0.19)*s, 0.43*s, (i%2?0.09:-0.07)*s);
+  return g;
+}
+
+/* 庶民房屋（瓦房／茅屋） */
+function makeHouse(root, x, y, z, s, rotY, kind){
+  const g = prop(root, x, y, z, rotY);
+  pBox(g, 0.82*s, 0.5*s, 0.66*s, kind==='thatch' ? '#e6dcc2' : '#e9dfc6', 0, 0.25*s, 0);
+  if(kind === 'thatch'){
+    pCone(g, 0.62*s, 0.46*s, 8, TC.thatch, 0, 0.68*s, 0);
+  }else{
+    pCone(g, 0.62*s, 0.34*s, 4, TC.tile, 0, 0.63*s, 0, Math.PI/4);
+    pBox(g, 0.88*s, 0.06*s, 0.06*s, TC.tile2, 0, 0.5*s, 0);
+  }
+  pBox(g, 0.22*s, 0.3*s, 0.05*s, TC.wood, 0, 0.2*s, 0.34*s);
+  return g;
+}
+
+/* 田畝（農業經濟） */
+function makeCropPlot(root, x, y, z, s, rotY){
+  const g = prop(root, x, y, z, rotY);
+  pBox(g, 0.94*s, 0.05*s, 0.74*s, '#9b7a46', 0, 0.03*s, 0);
+  for(let r=0;r<3;r++) for(let c=0;c<4;c++){
+    const m = new THREE.Mesh(G.sphere, mat(r%2 ? TC.crop : TC.crop2));
+    m.scale.set(0.06*s, 0.1*s, 0.06*s);
+    m.position.set((-0.3+c*0.2)*s, 0.13*s, (-0.18+r*0.17)*s);
+    m.castShadow = true; g.add(m);
+  }
+  return g;
+}
+
+/* 小船（港市） */
+function makeBoat(root, x, y, z, s, rotY){
+  const g = prop(root, x, y, z, rotY);
+  pBox(g, 0.42*s, 0.14*s, 1.1*s, TC.wood2, 0, 0.07*s, 0);
+  pBox(g, 0.3*s, 0.08*s, 1.2*s, TC.wood, 0, 0.16*s, 0);
+  pCyl(g, 0.02*s,0.02*s,0.85*s, TC.wood, 0, 0.6*s, 0, 6);
+  pCloth(g, 0.42*s, 0.5*s, TC.sail, 0.2*s, 0.62*s, 0);
+  return g;
+}
+
+/* ── 文化史：學校（書院講堂） ── */
+function makeSchoolHall(root, x, y, z, s, rotY){
+  const g = prop(root, x, y, z, rotY);
+  pBox(g, 1.5*s, 0.08*s, 1.15*s, TC.plaza, 0, 0.04*s, 0);           // 庭院
+  pBox(g, 0.95*s, 0.52*s, 0.68*s, TC.plaster, 0, 0.34*s, -0.12*s);  // 講堂
+  pCone(g, 0.8*s, 0.34*s, 4, TC.tile, 0, 0.74*s, -0.12*s, Math.PI/4);
+  pBox(g, 0.28*s,0.34*s,0.04*s, TC.wood, 0, 0.3*s, 0.23*s);        // 門
+  pBox(g, 0.34*s,0.16*s,0.22*s, TC.wood2, 0, 0.16*s, 0.44*s);      // 講桌
+  pBox(g, 0.16*s,0.04*s,0.11*s, TC.gold, 0, 0.26*s, 0.44*s);       // 書
+  makeBanner(g, 0.6*s, 0, -0.4*s, s*0.7, TC.green);
+  return g;
+}
+
+/* 實驗室／工坊（科技） */
+function makeLab(root, x, y, z, s, rotY){
+  const g = prop(root, x, y, z, rotY);
+  pBox(g, 1.0*s, 0.06*s, 0.8*s, TC.stone, 0, 0.03*s, 0);
+  for(const sx of [-0.45,0.45]) for(const sz of [-0.35,0.35])
+    pCyl(g, 0.03*s,0.035*s,0.9*s, TC.wood, sx*s, 0.45*s, sz*s, 6);
+  pBox(g, 1.1*s, 0.07*s, 0.9*s, TC.tile, 0, 0.9*s, 0);             // 敞棚
+  pBox(g, 0.5*s, 0.3*s, 0.4*s, TC.wood2, -0.1*s, 0.15*s, 0.1*s);   // 實驗台
+  const r1 = pRing(g, 0.2*s, 0.03*s, TC.metal, -0.1*s, 0.5*s, 0.1*s); r1.rotation.x = 0.35;
+  const r2 = pRing(g, 0.2*s, 0.03*s, TC.metal, -0.1*s, 0.5*s, 0.1*s); r2.rotation.set(Math.PI/2-0.35,0,0);
+  pCyl(g, 0.02*s,0.02*s,0.3*s, TC.metal, -0.1*s, 0.35*s, 0.1*s, 6);
+  pCyl(g, 0.12*s,0.12*s,0.05*s, TC.metal, 0.32*s, 0.3*s, -0.1*s, 12);
+  pCyl(g, 0.1*s,0.1*s,0.05*s, TC.gold, 0.55*s, 0.32*s, 0.05*s, 12);
+  return g;
+}
+
+/* 寺塔（宗教交流） */
+function makeTemple(root, x, y, z, s, rotY){
+  const g = prop(root, x, y, z, rotY);
+  pBox(g, 1.0*s, 0.18*s, 1.0*s, TC.stone, 0, 0.09*s, 0);
+  for(let i=0;i<3;i++){
+    const w = (0.68 - i*0.14)*s;
+    pBox(g, w, 0.32*s, w, TC.plaster, 0, (0.34 + i*0.42)*s, 0);
+    pCone(g, w*0.82, 0.2*s, 4, i%2 ? TC.red : TC.tile, 0, (0.5 + i*0.42)*s, 0, Math.PI/4);
+  }
+  pCyl(g, 0.03*s,0.06*s,0.26*s, TC.gold, 0, 2.02*s, 0, 8);
+  pCyl(g, 0.1*s,0.12*s,0.14*s, TC.tile2, 0.62*s, 0.2*s, 0.5*s, 10); // 香爐
+  return g;
+}
+
+/* 觀星台（伊斯蘭天文） */
+function makeObservatory(root, x, y, z, s, rotY){
+  const g = prop(root, x, y, z, rotY);
+  pBox(g, 1.1*s, 0.2*s, 1.1*s, TC.stone, 0, 0.1*s, 0);
+  pBox(g, 0.8*s, 0.5*s, 0.8*s, TC.stone, 0, 0.45*s, 0);
+  pBox(g, 0.95*s, 0.08*s, 0.95*s, TC.plaza, 0, 0.74*s, 0);
+  const r1 = pRing(g, 0.24*s, 0.03*s, TC.metal, 0, 1.08*s, 0); r1.rotation.x = 0.3;
+  const r2 = pRing(g, 0.24*s, 0.03*s, TC.metal, 0, 1.08*s, 0); r2.rotation.set(Math.PI/2-0.3,0,0);
+  pCyl(g, 0.02*s,0.02*s,0.42*s, TC.metal, 0, 0.95*s, 0, 6);
+  pCyl(g, 0.06*s,0.05*s,0.16*s, TC.dome, 0.5*s, 0.16*s, 0.5*s, 10); // 小圓頂
+  return g;
+}
+
+/* 印刷工坊（活字印刷） */
+function makePrintShop(root, x, y, z, s, rotY){
+  const g = prop(root, x, y, z, rotY);
+  pBox(g, 1.0*s, 0.06*s, 0.8*s, TC.stone, 0, 0.03*s, 0);
+  pBox(g, 0.9*s, 0.5*s, 0.7*s, TC.plaster, 0, 0.3*s, -0.05*s);
+  pCone(g, 0.8*s, 0.32*s, 4, TC.tile, 0, 0.68*s, -0.05*s, Math.PI/4);
+  for(let r=0;r<2;r++) for(let c=0;c<4;c++)                       // 活字排
+    pBox(g, 0.12*s,0.12*s,0.05*s, (r+c)%2 ? '#c8965a' : TC.wood2,
+      (-0.18+c*0.13)*s, (0.16+r*0.14)*s, 0.38*s);
+  pBox(g, 0.34*s,0.14*s,0.26*s, TC.wood2, 0.4*s, 0.14*s, 0.3*s);  // 印刷台
+  pBox(g, 0.3*s,0.03*s,0.22*s, '#f6efdc', 0.4*s, 0.22*s, 0.3*s);  // 印好的紙
+  return g;
+}
+
+/* ── 聚落：蒙古包與庶民房屋 ── */
+function placeYurts(parent, R, topY, count, ringFactor, seed){
+  const ring = R*(ringFactor||0.26);
+  for(let i=0;i<count;i++){
+    const a = i*(Math.PI*2/count) + 0.6 + (seed||0)*0.35;
+    const rr = ring*(0.6 + 0.4*(i/count));
+    const s = (R/6)*(1.05 + ((i*3)%2)*0.12);
+    makeYurt(parent, Math.cos(a)*rr, Math.sin(a)*rr, topY, s, Math.PI/2 - a);
+  }
+}
+function placeHouses(parent, R, topY, count, seed){
+  for(let i=0;i<count;i++){
+    const a = i*(Math.PI*2/count) + 0.5 + (seed||0)*0.45;
+    const rr = R*(0.27 + 0.05*(i%3));
+    const s = (R/6)*(0.95 + ((i*5)%3)*0.1);
+    makeHouse(parent, Math.cos(a)*rr, topY, Math.sin(a)*rr, s,
+      Math.PI/2 - a + (i%2 ? 0.3 : -0.25), (i%3===2) ? 'thatch' : 'tile');
+  }
+}
+
+/* ── 依主題在島上配置建築 ── */
+function decorateIsland(g, node, R, topY){
+  const theme = node.theme || 'neutral';
+  const motif = node.motif || '';
+  const U = R/6;                 // 與蒙古包同比例
+  const big = node.level === 1;  // 子島比小標島寬闊
+
+  if(theme === 'neutral'){       // 主島維持草原聚落
+    placeYurts(g, R, topY, 4, 0.26, 0);
+    return;
+  }
+
+  // 主題色廣場：讓不同主題的分島從遠處也能一眼分辨
+  const plazaColor = theme==='politics' ? '#ccc5b3'
+                   : theme==='economy'  ? '#c9a86e'
+                   :                     '#ccd8b4';
+  addMesh(g, new THREE.CylinderGeometry(R*0.5, R*0.5, 0.05, 36), plazaColor, 0, topY + 0.005, 0);
+
+  if(theme === 'politics'){
+    /* 政治史：官署（行政機關）＋軍營兵馬 */
+    placeYurts(g, R, topY, big?3:2, 0.28, big?1:2);
+    makeOfficeHall(g, -R*0.16, topY, -R*0.13, U*(big?1.15:1.0), 0.5);
+    makeBanner(g, R*0.30, topY, -R*0.32, U*1.0, TC.red);
+    makeBanner(g, -R*0.34, topY, R*0.20, U*1.0, TC.gold);
+    const tentN = big ? 3 : 2;
+    for(let i=0;i<tentN;i++){
+      const a = 2.1 + i*(Math.PI*2/Math.max(3,tentN));
+      makeTent(g, Math.cos(a)*R*0.34, topY, Math.sin(a)*R*0.34, U*(big?0.95:0.85), -a, i%2?TC.tent:TC.tent2);
+    }
+    const solN = big ? 3 : 2;
+    for(let i=0;i<solN;i++){
+      const a = 0.7 + i*0.55;
+      makePerson(g, Math.cos(a)*R*0.29, topY, Math.sin(a)*R*0.29, U*(big?1.05:0.9),
+        -a - Math.PI/2, motif==='army' ? TC.red : TC.blue, ['helm','spear']);
+    }
+    if(motif === 'army') makeWatchtower(g, R*0.18, topY, R*0.34, U*(big?1.0:0.9));
+    return;
+  }
+
+  if(theme === 'economy'){
+    /* 社會經濟史：庶民房屋＋市場攤販 */
+    placeHouses(g, R, topY, big?4:3, big?1:2);
+    const stallN = big ? 3 : 2;
+    for(let i=0;i<stallN;i++){
+      const a = 2.4 + i*(Math.PI*2/stallN);
+      const rr = R*0.30;
+      makeStall(g, Math.cos(a)*rr, topY, Math.sin(a)*rr, U*(big?1.0:0.9), Math.PI/2 - a, i%2?TC.red:TC.blue);
+      makePerson(g, Math.cos(a)*rr*1.28, topY, Math.sin(a)*rr*1.28, U*(big?1.0:0.88),
+        -a, i%2?'#7a4b8a':'#2f7f6f', ['hat']);
+    }
+    if(motif === 'farm') makeCropPlot(g, R*0.24, topY, -R*0.28, U*1.05, 0.35);
+    if(motif === 'port'){
+      makeOfficeHall(g, -R*0.14, topY, -R*0.12, U*0.8, 0.5);         // 市舶司
+      makeBoat(g, R*1.28, SEA_Y + 0.02, -R*0.15, U*0.95, 0.6);      // 停泊的商船
+    }
+    return;
+  }
+
+  if(theme === 'culture'){
+    /* 文化史：學校、實驗室／工坊、寺塔、觀星台 */
+    placeHouses(g, R, topY, big?2:1, big?2:3);
+    const s = U*(big?1.3:1.15);
+    if(motif === 'school'){
+      makeSchoolHall(g, -R*0.06, topY, -R*0.06, s, 0.4);
+      for(let i=0;i<(big?3:2);i++){
+        const a = 0.6 + i*0.85;
+        makePerson(g, Math.cos(a)*R*0.27, topY, Math.sin(a)*R*0.27, U*0.92,
+          -a - Math.PI/2, i%2?'#2f8f5b':'#2f6fb5', ['scroll']);
+      }
+    }else if(motif === 'lab'){
+      makeLab(g, 0, topY, -R*0.05, s, 0.2);
+      makePerson(g, R*0.3, topY, R*0.16, U*0.95, -2.2, '#6d4c9a', ['hat']);
+    }else if(motif === 'temple'){
+      makeTemple(g, 0, topY, -R*0.08, s*0.95, 0.3);
+      makePerson(g, R*0.3, topY, R*0.2, U*0.92, -2.0, '#b87650', ['hat']);
+    }else if(motif === 'observatory'){
+      makeObservatory(g, 0, topY, -R*0.05, s, 0.25);
+      makePerson(g, R*0.3, topY, R*0.18, U*0.95, -2.1, '#2f6fb5', ['hat']);
+    }else if(motif === 'workshop'){
+      makePrintShop(g, 0, topY, -R*0.05, s, 0.2);
+      makePerson(g, R*0.3, topY, R*0.18, U*0.95, -2.1, '#8a5c3a', ['hat']);
+    }else{
+      /* 文化交流總說：書院與寺塔並存 */
+      makeSchoolHall(g, -R*0.18, topY, -R*0.04, s, 0.4);
+      makeTemple(g, R*0.24, topY, -R*0.02, s*0.78, -0.3);
+      for(let i=0;i<(big?3:2);i++){
+        const a = 0.5 + i*0.9;
+        makePerson(g, Math.cos(a)*R*0.3, topY, Math.sin(a)*R*0.3, U*0.95,
+          -a - Math.PI/2, i%2?'#2f8f5b':'#6d4c9a', ['scroll']);
+      }
+    }
+    return;
+  }
+}
+
 /* 島上小人：只有頭與身體，衣服顏色隨機（以抽色袋平均分配四色） */
 const bodyColors = ['#c0392b', '#2f6fb5', '#2f8f5b', '#e0b420'];
 let colorBag = [];
@@ -813,15 +1206,8 @@ function makeIsland(node){
     t.castShadow = false;
   }
 
-  // 蒙古包（住所）
-  const yurtCount = node.level===0 ? 4 : node.level===1 ? 3 : 2;
-  const yurtRing = R*(node.level===0 ? 0.26 : 0.3);
-  for(let i=0;i<yurtCount;i++){
-    const a = i*(Math.PI*2/yurtCount) + 0.6 + node.level*0.35;
-    const rr = yurtRing*(0.5 + 0.5*(i/yurtCount));
-    const s = (R/6)*(1.05 + ((i*3)%2)*0.12);
-    makeYurt(g, Math.cos(a)*rr, Math.sin(a)*rr, topY, s, Math.PI/2 - a);
-  }
+  // 聚落與主題建築（依章節主題：政治／經濟／文化）
+  decorateIsland(g, node, R, topY);
 
   // 樹木（外圈，草原上稀疏分佈）
   const trees = node.level===0 ? 5 : node.level===1 ? 3 : 2;
@@ -1473,8 +1859,10 @@ function select(id){
 
   /* 頁首 */
   const levelName = n.level===0 ? '主島' : n.level===1 ? '子島' : '小標島';
-  document.getElementById('panel-kicker').textContent =
-    levelName + (n.children && n.children.length ? ` · ${n.children.length} 個子島` : '');
+  const themeLabel = THEME_LABEL[n.theme] || '';
+  document.getElementById('panel-kicker').innerHTML =
+    levelName + (themeLabel ? ` <span class="theme-tag">${themeLabel}</span>` : '') +
+    (n.children && n.children.length ? ` · ${n.children.length} 個子島` : '');
 
   const {list, i} = siblingsOf(id);
   document.getElementById('panel-pager').textContent =
