@@ -8,3 +8,12 @@ firebase-adminsdk-*.json
 115學習帳號.csv
 *.pdf
 *.PDF
+
+# OCR 中間產物（MinerU hybrid_auto 原始輸出）
+# 只保留整理後的 34_clean.md、34_questions.json/csv 與 images/
+Exam/45/34/34/hybrid_auto/34.md
+Exam/45/34/34/hybrid_auto/34_origin.md
+Exam/45/34/34/hybrid_auto/34_content_list.json
+Exam/45/34/34/hybrid_auto/34_content_list_v2.json
+Exam/45/34/34/hybrid_auto/34_middle.json
+Exam/45/34/34/hybrid_auto/34_model.json
