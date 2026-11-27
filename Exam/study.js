@@ -56,14 +56,14 @@
     activeQuestion = Math.max(0,Math.min(i,questions.length-1));
     const q = questions[activeQuestion];
     $('question-number').textContent = `${q.section} · ${activeQuestion+1} / ${questions.length}`;
-    $('question-type').textContent = q.section;
+    $('question-type').textContent = q.star ? `${q.section}　★易錯` : q.section;
     const context = q.context ? `<div class="q-context">${renderInline(q.context)}</div>` : '';
     const options = q.options.length ? `<div class="q-options">${q.options.map(o=>`<div class="q-option ${answerShown&&o.key===q.answer?'correct':''}"><span class="opt-label">(${o.key})</span>${renderInline(o.text)}</div>`).join('')}</div>` : '';
     const imgs = q.images.map(src=>`<img class="source-image" src="${esc(src)}" alt="題目附圖" loading="lazy">`).join('');
-    const tail = answerShown && q.tail ? `<div class="answer-box"><div class="answer-title">解題說明</div><div class="answer-text">${renderInline(q.tail)}</div></div>` : '';
-    const solution = answerShown ? `<div class="answer-box"><div class="answer-title">正確答案　${q.answer}</div><div class="answer-text">先回到題幹找關鍵年代、人物或地點，再把選項逐一比對。答案依題本標示；補充解析與題本解答會一併呈現。</div></div>` : '';
+    const optFigs = (q.optionFigures||[]).length ? `<div class="option-figures"><div class="option-figures-label">原題選項圖</div>${q.optionFigures.map(src=>`<img src="${esc(src)}" alt="選項插圖" loading="lazy">`).join('')}</div>` : '';
+    const answerHTML = !answerShown ? '' : `<div class="answer-box"><div class="answer-title">正確答案　${q.answer}</div>${q.point?`<div class="answer-chip">考點　${renderInline(q.point)}</div>`:''}${q.explanationPptx?`<div class="answer-text">${renderInline(q.explanationPptx)}</div>`:''}${q.tail?`<div class="answer-text answer-book"><b>卷面解答　</b>${renderInline(q.tail)}</div>`:''}</div>`;
     const tables=(q.tables||[]).map(rows=>`<div class="table-scroll"><table>${rows.map((row,i)=>`<tr>${row.map(cell=>`<${i===0?'th':'td'}>${esc(cell)}</${i===0?'th':'td'}>`).join('')}</tr>`).join('')}</table></div>`).join('');
-    $('question-content').innerHTML = `<p class="q-stem">${renderInline(q.stem||'請閱讀題組資料，選出最適當的答案。')}</p>${context}${tables}${q.pictureOptions?'<h2 class="options-heading">選項（原題圖）</h2>':''}${imgs}${options}${q.notice?`<p class="q-context">${esc(q.notice)}</p>`:''}${solution}${tail}`;
+    $('question-content').innerHTML = `<p class="q-stem">${renderInline(q.stem||'請閱讀題組資料，選出最適當的答案。')}</p>${context}${tables}${imgs}${options}${optFigs}${q.notice?`<p class="q-context">${esc(q.notice)}</p>`:''}${answerHTML}`;
     $('progress-label').textContent = `${units[activeUnit].short}進度`;
     $('progress-fill').style.width = `${Math.round((activeQuestion+1)/questions.length*100)}%`;
     $('progress-count').textContent = `${activeQuestion+1} / ${questions.length}`;
