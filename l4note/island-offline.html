@@ -2420,6 +2420,96 @@ function grassTexture() {
 }
 const GRASS_TEX = grassTexture();
 
+/* ------------------------------------------------------------
+   章節主題地表配色
+   不同章節的台地用不同色系，從遠處就能辨識主題：
+   politics 政治史 → 赭紅黃土
+   economy  社會經濟史 → 金黃沃土
+   culture  文化交流 → 青綠台地
+   summary  全章統整 → 灰白石台
+   （主台無 theme，維持原本的黃土＋乾草色）
+   ------------------------------------------------------------ */
+const GROUND = {
+  politics: {
+    cliff:'#b57a52', cf1:'rgba(120,70,44,.34)', cf2:'rgba(208,158,116,.36)', grain:'92,54,34',
+    skirt:'#aa7350', lip:'#7d5236',
+    top:'#b2855c', tp1:'rgba(134,92,58,.5)', tp2:'rgba(198,156,110,.45)', tp3:'rgba(158,116,72,.42)',
+    plaza:'#e2d2b8'
+  },
+  economy: {
+    cliff:'#c8a961', cf1:'rgba(150,118,58,.32)', cf2:'rgba(228,200,136,.38)', grain:'120,92,48',
+    skirt:'#c1a25b', lip:'#8d7540',
+    top:'#c3ad66', tp1:'rgba(150,144,74,.5)', tp2:'rgba(212,192,124,.45)', tp3:'rgba(180,164,98,.42)',
+    plaza:'#ecdca2'
+  },
+  culture: {
+    cliff:'#84a37c', cf1:'rgba(70,104,74,.34)', cf2:'rgba(158,190,150,.38)', grain:'54,82,60',
+    skirt:'#7d9c76', lip:'#5c7a58',
+    top:'#8ba97c', tp1:'rgba(88,132,94,.5)', tp2:'rgba(156,186,142,.45)', tp3:'rgba(116,154,112,.42)',
+    plaza:'#dbe6c6'
+  },
+  summary: {
+    cliff:'#a99e88', cf1:'rgba(112,102,84,.32)', cf2:'rgba(200,192,172,.38)', grain:'92,84,68',
+    skirt:'#a2977f', lip:'#7e7563',
+    top:'#a79e80', tp1:'rgba(122,114,90,.5)', tp2:'rgba(194,186,160,.45)', tp3:'rgba(154,146,118,.42)',
+    plaza:'#ddd8c6'
+  }
+};
+
+/* 主題貼圖：以獨立亂數種子產生，不干擾場景原本的隨機序列 */
+let _tseed = 91102;
+function _tr(a, b) {
+  _tseed = (_tseed * 1664525 + 1013904223) % 4294967296;
+  return a + (_tseed / 4294967296) * (b - a);
+}
+function themedLoess(c) {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 512;
+  const g = cv.getContext('2d');
+  g.fillStyle = c.cliff;
+  g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 22; i++) {
+    const y = i * 24 + _tr(-6, 6);
+    g.fillStyle = i % 3 === 0 ? c.cf1 : c.cf2;
+    g.fillRect(0, y, 512, _tr(3, 9));
+  }
+  for (let i = 0; i < 60; i++) {
+    g.fillStyle = 'rgba(' + c.grain + ',' + _tr(0.04, 0.14).toFixed(3) + ')';
+    g.fillRect(_tr(0, 512), 0, _tr(1, 5), 512);
+  }
+  for (let i = 0; i < 300; i++) {
+    g.fillStyle = 'rgba(' + c.grain + ',' + _tr(0.03, 0.12).toFixed(3) + ')';
+    g.fillRect(_tr(0, 512), _tr(0, 512), _tr(1, 3), _tr(1, 3));
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(3, 1);
+  t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = 4;
+  return t;
+}
+function themedGrass(c) {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 256;
+  const g = cv.getContext('2d');
+  g.fillStyle = c.top;
+  g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 900; i++) {
+    const v = _tr(0, 1);
+    g.fillStyle = v > 0.6 ? c.tp1 : v > 0.3 ? c.tp2 : c.tp3;
+    g.fillRect(_tr(0, 256), _tr(0, 256), _tr(2, 9), _tr(2, 6));
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(4, 4);
+  t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+const GROUND_TEX = {};
+Object.keys(GROUND).forEach(k => {
+  GROUND_TEX[k] = { cliff: themedLoess(GROUND[k]), top: themedGrass(GROUND[k]) };
+});
+
 const pickables = [];
 
 function cliffGeo(r, h, seed) {
@@ -2448,7 +2538,13 @@ function buildMesa(node) {
   g.position.set(node.x, node.baseY, node.z);
   node.group = g;
 
-  const cliffMat = matStd('#c3a778', { roughness: 1, map: LOESS_TEX, flat: true });
+  /* 依章節主題選地表配色；主台（無 theme）沿用原本的黃土色 */
+  const gs = node.theme ? GROUND[node.theme] : null;
+  const gTex = node.theme ? GROUND_TEX[node.theme] : null;
+
+  const cliffMat = gs
+    ? matStd('#ffffff', { roughness: 1, map: gTex.cliff, flat: true })
+    : matStd('#c3a778', { roughness: 1, map: LOESS_TEX, flat: true });
   const cliff = new THREE.Mesh(cliffGeo(r, h, node.x * 0.05 + node.z * 0.07), cliffMat);
   cliff.position.y = h / 2;
   cliff.castShadow = true;
@@ -2466,17 +2562,19 @@ function buildMesa(node) {
     sp.setZ(i, z * f);
   }
   skirtGeo.computeVertexNormals();
-  const skirt = new THREE.Mesh(skirtGeo, matStd('#bf9e6d', { roughness: 1, flat: true }));
+  const skirt = new THREE.Mesh(skirtGeo, gs
+    ? matStd(gs.skirt, { roughness: 1, flat: true })
+    : matStd('#bf9e6d', { roughness: 1, flat: true }));
   skirt.position.y = 1.2;
   skirt.receiveShadow = true;
   skirt.castShadow = true;
   g.add(skirt);
 
   /* 台頂 */
-  const topColor = ['#a9a15f', '#b3aa68', '#9f9b5c'][node.level];
+  const topColor = gs ? '#ffffff' : ['#a9a15f', '#b3aa68', '#9f9b5c'][node.level];
   const cap = new THREE.Mesh(
     new THREE.CylinderGeometry(r * 1.004, r * 1.004, 0.62, 56),
-    matStd(topColor, { roughness: 1, map: GRASS_TEX })
+    matStd(topColor, { roughness: 1, map: gs ? gTex.top : GRASS_TEX })
   );
   cap.position.y = h - 0.31;
   cap.receiveShadow = true;
@@ -2487,7 +2585,7 @@ function buildMesa(node) {
   /* 台頂邊緣小土堤 */
   const lip = new THREE.Mesh(
     new THREE.CylinderGeometry(r * 1.01, r * 1.01, 0.26, 56, 1, true),
-    matStd('#8f7a4f', { roughness: 1, side: THREE.DoubleSide })
+    matStd(gs ? gs.lip : '#8f7a4f', { roughness: 1, side: THREE.DoubleSide })
   );
   lip.position.y = h - 0.1;
   g.add(lip);
@@ -2495,7 +2593,7 @@ function buildMesa(node) {
   /* 石板廣場 */
   const plaza = new THREE.Mesh(
     new THREE.CylinderGeometry(r * 0.86, r * 0.86, 0.14, 48),
-    matStd('#d8ccae', { roughness: 1 })
+    matStd(gs ? gs.plaza : '#d8ccae', { roughness: 1 })
   );
   plaza.position.y = h + 0.07;
   plaza.receiveShadow = true;

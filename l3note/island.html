@@ -665,9 +665,38 @@ const grassPalette = ['#5a9b2c','#64a434','#528f28','#6fae3d','#5e9f30'];
 const grassTopColor = '#5a9b2c';
 const soilColor = '#a5854f';
 const rockColor = '#8f8580';
+
+/* 章節主題地面配色：不同章節用不同色系，從遠處就能辨識主題
+   politics 政治征戰 → 赭紅陶土
+   economy  經濟貿易 → 金黃麥作
+   culture  文化交流 → 青綠書卷
+   neutral  主島總覽 → 草原綠 */
+const themeGround = {
+  politics:{
+    body:['#b96f45','#ad6339','#c47b4e','#a25b34'],
+    top:'#bb7146', soil:'#7f4f30', rock:'#8f7263',
+    tuft:['#8a5a32','#7b4f2b'], plaza:'#ddcdb4', bush:['#7d7434','#6f692e']
+  },
+  economy:{
+    body:['#cfa63a','#d8b043','#c49a30','#e0bd52'],
+    top:'#d2a93d', soil:'#8f7730', rock:'#a5966a',
+    tuft:['#9a942e','#8b8628'], plaza:'#ecd288', bush:['#a8a53a','#978f30']
+  },
+  culture:{
+    body:['#489c82','#52a88c','#408f75','#5ab296'],
+    top:'#4aa184', soil:'#39765f', rock:'#758c85',
+    tuft:['#357f68','#2d705a'], plaza:'#dce6cd', bush:['#46986a','#3d8c60']
+  },
+  neutral:{
+    body:grassPalette, top:grassTopColor, soil:soilColor, rock:rockColor,
+    tuft:['#6fb355','#5da24e'], plaza:'#ded4bc', bush:['#5a9648','#4f8a3e']
+  }
+};
+function groundPalette(node){
+  return themeGround[(node && node.theme) || 'neutral'] || themeGround.neutral;
+}
 const trunkColor = '#7d5f45';
 const leafColor = '#3f7f43';
-const bushColor = '#5a9648';
 const yurtWallColor = '#f2e8d2';
 const yurtRoofColor = '#ddd0ad';
 const yurtBandColor = '#b4552f';
@@ -990,11 +1019,8 @@ function decorateIsland(g, node, R, topY){
     return;
   }
 
-  // 主題色廣場：讓不同主題的分島從遠處也能一眼分辨
-  const plazaColor = theme==='politics' ? '#ccc5b3'
-                   : theme==='economy'  ? '#c9a86e'
-                   :                     '#ccd8b4';
-  addMesh(g, new THREE.CylinderGeometry(R*0.5, R*0.5, 0.05, 36), plazaColor, 0, topY + 0.005, 0);
+  // 主題色廣場：與章節地面同色系但更亮，讓不同主題的分島從遠處也能一眼分辨
+  addMesh(g, new THREE.CylinderGeometry(R*0.5, R*0.5, 0.05, 36), groundPalette(node).plaza, 0, topY + 0.005, 0);
 
   if(theme === 'politics'){
     /* 政治史：官署（行政機關）＋軍營兵馬 */
@@ -1125,18 +1151,19 @@ function makeIsland(node){
   const H = islandHeight[node.level];
   const topY = H/2 + 0.08;
 
-  // 草原島身（每座島綠色略有差異）
-  const ci = Math.abs(Math.round(node.x*7 + node.z*13)) % grassPalette.length;
-  addMesh(g, new THREE.CylinderGeometry(R, R*0.87, H, 40), grassPalette[ci], 0, 0, 0);
+  // 島身地面：依章節主題上色（同章節各島再從色票輪替，略有層次差異）
+  const gp = groundPalette(node);
+  const ci = Math.abs(Math.round(node.x*7 + node.z*13)) % gp.body.length;
+  addMesh(g, new THREE.CylinderGeometry(R, R*0.87, H, 40), gp.body[ci], 0, 0, 0);
   // 島頂草皮
-  addMesh(g, new THREE.CylinderGeometry(R*0.99, R*0.99, 0.16, 40), grassTopColor, 0, H/2, 0);
+  addMesh(g, new THREE.CylinderGeometry(R*0.99, R*0.99, 0.16, 40), gp.top, 0, H/2, 0);
   // 泥土層
-  addMesh(g, new THREE.CylinderGeometry(R*0.87, R*0.78, 0.5, 32), soilColor, 0, -H/2 - 0.1, 0);
+  addMesh(g, new THREE.CylinderGeometry(R*0.87, R*0.78, 0.5, 32), gp.soil, 0, -H/2 - 0.1, 0);
 
   // 岩石底座（倒錐）：往下延伸，大半沒入水面下
   const coneH = R*1.6;
   const baseY = -H/2 - coneH/2;
-  const base = addMesh(g, new THREE.ConeGeometry(R*0.8, coneH, 18), rockColor, 0, baseY, 0);
+  const base = addMesh(g, new THREE.ConeGeometry(R*0.8, coneH, 18), gp.rock, 0, baseY, 0);
   base.rotation.z = Math.PI;
 
   // 水線泡沫圈（貼著水面）
@@ -1191,7 +1218,7 @@ function makeIsland(node){
   // 石塊（靠外圈）
   for(let i=0;i<3;i++){
     const a = i*2.1 + node.level*0.8;
-    addMesh(g, new THREE.DodecahedronGeometry(R*0.13, 0), '#8d8480',
+    addMesh(g, new THREE.DodecahedronGeometry(R*0.13, 0), gp.rock,
       Math.cos(a)*R*0.66, topY + R*0.03, Math.sin(a)*R*0.66);
   }
 
@@ -1201,7 +1228,7 @@ function makeIsland(node){
     const a = i*2.39996 + node.level*0.7;
     const rr = R*(0.2 + 0.68*((i*0.618)%1));
     const s = R*(0.03 + ((i*7)%5)*0.006);
-    const t = addMesh(g, new THREE.ConeGeometry(s*0.7, s*2.4, 5), i%3===0 ? '#6fb355' : '#5da24e',
+    const t = addMesh(g, new THREE.ConeGeometry(s*0.7, s*2.4, 5), i%3===0 ? gp.tuft[0] : gp.tuft[1],
       Math.cos(a)*rr, topY + s*1.1, Math.sin(a)*rr);
     t.castShadow = false;
   }
@@ -1228,7 +1255,7 @@ function makeIsland(node){
   for(let i=0;i<4;i++){
     const a = i*(Math.PI/2) + 0.9 + node.level;
     const rr = R*0.58;
-    const b = addMesh(g, new THREE.SphereGeometry(R*0.075, 8, 6), bushColor,
+    const b = addMesh(g, new THREE.SphereGeometry(R*0.075, 8, 6), i%3===0 ? gp.bush[0] : gp.bush[1],
       Math.cos(a)*rr, topY + R*0.05, Math.sin(a)*rr);
     b.scale.set(1.2, 0.8, 1.2);
     b.castShadow = false;
