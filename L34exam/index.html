@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>讀線索，推時代｜歷史段考解析</title>
+<style>
+  :root{
+    /* ============ 主题色(默认:🖋 墨水经典) ============
+       切换主题:从 references/themes.md 复制对应的 :root 块
+       整体替换这几行(--ink / --ink-rgb / --paper / --paper-rgb)
+       其他地方散落的 rgba() 都走 var(--ink-rgb) / var(--paper-rgb),无需逐处改 */
+    --ink:#2a1e13;
+    --ink-rgb:42,30,19;
+    --paper:#eedfc7;
+    --paper-rgb:238,223,199;
+    --paper-tint:#e0d0b6;
+    --ink-tint:#3a2a1d;
+
+    /* ============ 字体(跨主题固定) ============ */
+    --mono:Consolas,"Courier New",monospace;
+    --serif-en:Georgia,"Times New Roman",serif;
+    --serif-body-en:Georgia,"Times New Roman",serif;
+    --serif-zh:"Noto Serif TC","PMingLiU","Microsoft JhengHei",serif;
+    --sans-zh:"Microsoft JhengHei UI","Microsoft JhengHei",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+  /* ============ WebGL 双背景 ============ */
+  canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity 1.2s ease}
+  canvas#bg-light{opacity:0}
+  canvas#bg-dark{opacity:1}
+  body.light-bg canvas#bg-light{opacity:1}
+  body.light-bg canvas#bg-dark{opacity:0}
+  body.low-power canvas.bg{display:none!important}
+
+  /* ============ Deck 容器 + 翻页 ============ */
+  /* width: NSLIDES * 100vw，会在 JS 里动态矫正 */
+  #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
+  .slide{width:100vw;height:100vh;flex:0 0 100vw;position:relative;padding:6vh 6vw 10vh 6vw;display:flex;flex-direction:column;overflow:hidden}
+  .slide.light{color:var(--ink);background:var(--paper)}
+  .slide.dark{color:var(--paper);background:var(--ink)}
+
+  /* 默认页：遮罩较厚，保证文字可读 */
+  .slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:background .7s ease}
+  .slide.light::before{background:rgba(var(--paper-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.dark::before{background:rgba(var(--ink-rgb),.78);backdrop-filter:blur(3px)}
+  /* Hero 页：遮罩大幅降低，让 WebGL 背景明显透出 */
+  .slide.hero.light::before{background:rgba(var(--paper-rgb),.16);backdrop-filter:none}
+  .slide.hero.dark::before{background:rgba(var(--ink-rgb),.12);backdrop-filter:none}
+  /* Hero 页顶底微弱渐隐，保证 chrome/foot 区域可读 */
+  .slide.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
+  .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
+
+  /* ============ Magazine chrome：顶部 meta + 底部 foot ============ */
+  .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+  .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
+  .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+  .foot .title{font-family:var(--serif-zh);font-weight:400;letter-spacing:.05em;text-transform:none;opacity:.75;font-size:13px}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:6px 14px;border:1px solid currentColor;opacity:.85}
+  .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:3vh 0}
+  .rule.v{width:1px;height:100%;margin:0}
+
+  /* ============ 字体规则 ============
+     · 衬线（Noto Serif SC / Playfair）：大标题、重点金句、数字
+     · 非衬线（Noto Sans SC）：正文描述、body、补充说明
+     · 等宽（IBM Plex Mono）：kicker、meta 小标签、foot 右侧
+  */
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:2.6vh}
+  .display{font-family:var(--serif-en);font-weight:700;font-size:11vw;line-height:.92;letter-spacing:-.025em}
+  .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:7.8vw;line-height:1.04;letter-spacing:-.005em}
+  .h1-zh{font-family:var(--serif-zh);font-weight:700;font-size:4.6vw;line-height:1.12;letter-spacing:-.005em}
+  .h2-zh{font-family:var(--serif-zh);font-weight:600;font-size:3.2vw;line-height:1.2;letter-spacing:0}
+  .h3-zh{font-family:var(--serif-zh);font-weight:500;font-size:1.9vw;line-height:1.35}
+  .body-zh{font-family:var(--sans-zh);font-weight:400;font-size:max(15px,1.22vw);line-height:1.75;opacity:.82;letter-spacing:.01em}
+  .body-serif{font-family:var(--serif-zh);font-weight:400;font-size:max(15px,1.3vw);line-height:1.65;opacity:.88}
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.9vw;line-height:1.4;opacity:.85}
+  .meta{font-family:var(--mono);font-size:max(11px,.88vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+  .big-num{font-family:var(--serif-en);font-weight:800;font-size:10vw;line-height:.85;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .mid-num{font-family:var(--serif-en);font-weight:700;font-size:5.5vw;line-height:.88;letter-spacing:-.02em;font-feature-settings:"tnum"}
+  .ghost{font-family:var(--serif-en);font-weight:900;font-size:34vw;line-height:.8;opacity:.06;letter-spacing:-.04em;position:absolute;font-feature-settings:"tnum"}
+  em{font-style:italic;font-family:var(--serif-en)}
+  .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
+
+  /* ============ 布局工具 ============ */
+  .col{display:flex;flex-direction:column;gap:2.4vh}
+  .row{display:flex;align-items:center;gap:3vw}
+  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4vw 6vw;flex:1;align-content:center;padding:2vh 0}
+  .grid-9{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3vh 4vw;flex:1;align-content:center}
+  .grid-4{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:4vh 6vw;flex:1;align-content:center}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;flex:1;align-content:center}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:4vw;flex:1;align-items:center}
+  .split-55{display:grid;grid-template-columns:55fr 45fr;gap:5vw;flex:1;align-items:stretch}
+  .fill{flex:1}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .bottom-left{position:absolute;left:6vw;bottom:9vh;max-width:50vw}
+  .bottom-right{position:absolute;right:6vw;bottom:9vh;max-width:50vw;text-align:right}
+  .top-right{position:absolute;right:6vw;top:6vh;text-align:right}
+
+  /* ============ Stat（数字矩阵） ============ */
+  .stat{display:flex;flex-direction:column;gap:1vh;align-items:flex-start}
+  .stat .n{font-family:var(--serif-en);font-weight:800;font-size:8vw;line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .stat .l{font-family:var(--sans-zh);font-size:max(13px,1.05vw);opacity:.7;margin-top:1vh;font-weight:400;line-height:1.5}
+  .stat .m{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:.2vh}
+
+  /* ============ Callout（引用框） ============ */
+  .callout{padding:3vh 2.4vw;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:max(15px,1.2vw);line-height:1.55;opacity:.92}
+  .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
+  .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
+  .callout .cite{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:max(17px,1.6vw);line-height:1.42}
+
+  /* ============ Platform（平台卡） ============ */
+  .plat{display:flex;flex-direction:column;justify-content:flex-end;padding:2vh 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .plat .name{font-family:var(--serif-zh);font-weight:700;font-size:1.8vw;margin-bottom:.6vh}
+  .plat .nb{font-family:var(--serif-en);font-weight:700;font-size:3.2vw;letter-spacing:-.02em;line-height:1;font-feature-settings:"tnum"}
+  .plat .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-top:.6vh}
+  .plat .fill{font-family:var(--sans-zh);font-weight:300;font-size:2.4vw;opacity:.28;letter-spacing:-.01em;line-height:1}
+
+  /* ============ Rowline（表格行） ============ */
+  .rowline{display:grid;grid-template-columns:1fr 2fr 1fr;gap:2vw;padding:2.2vh 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
+  .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
+  .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:1.7vw}
+  .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.2vw);opacity:.85;line-height:1.55}
+  .rowline .m{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;justify-self:end}
+
+  /* ============ Pillar（支柱卡片） ============ */
+  .pillar{display:flex;flex-direction:column;gap:1.8vh}
+  .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:2.6vw;opacity:.45;font-weight:400}
+  .pillar .ic svg{width:2.8vw;height:2.8vw;stroke-width:1.2;opacity:.7}
+  .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:2.4vw;line-height:1.1}
+  .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.1vw);opacity:.76;line-height:1.6}
+
+  /* ============ Signature / Highlight ============ */
+  .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:2vw;opacity:.7}
+  .hi{position:relative;display:inline}
+  .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.15);z-index:-1}
+  .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
+
+  /* ============ Icons（Lucide via CDN） ============ */
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  .ico-lg{width:2.6vw;height:2.6vw;stroke-width:1.2;display:inline-block}
+  .ico-md{width:1.8vw;height:1.8vw;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
+  .ico-sm{width:1.1vw;height:1.1vw;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
+
+  /* ============ 图片占位（虚线框，提示设计师位置） ============ */
+  .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;padding:2vh 2vw;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:56vh;margin-inline:auto;box-sizing:border-box}
+  .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
+  .img-slot .plus{font-size:2vw;font-weight:300;opacity:.5;letter-spacing:0}
+  .img-slot .label{position:relative;z-index:2;text-align:center}
+  .img-slot.r-4x3{aspect-ratio:4/3}
+  .img-slot.r-3x2{aspect-ratio:3/2}
+  .img-slot.r-1x1{aspect-ratio:1/1}
+
+  /* ============ 图片实填框（关键：固定高度 + 只裁底部） ============
+     重要约束：高度用内联 height:Nvh 精确控制，不要用 aspect-ratio（会撑破布局）
+     object-position:top center 保证严禁裁剪顶部和左右，只裁剪底部
+  */
+  .frame-img{overflow:hidden;position:relative;background:rgba(0,0,0,.04);box-sizing:border-box;width:100%;border-radius:4px}
+  .slide.dark .frame-img{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+  .frame-img > img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .frame-img.fit-contain > img{object-fit:contain;object-position:center center}
+  .frame-img.r-16x9{aspect-ratio:16/9;max-height:64vh}
+  .frame-img.r-16x10{aspect-ratio:16/10;max-height:56vh}
+  .frame-img.r-4x3{aspect-ratio:4/3;max-height:56vh}
+  .frame-img.r-3x2{aspect-ratio:3/2;max-height:46vh}
+  .frame-img.r-3x4{aspect-ratio:3/4;max-height:60vh}
+  .frame-img.r-1x1{aspect-ratio:1/1;max-height:50vh}
+  .frame-img.h-16{height:16vh}
+  .frame-img.h-18{height:18vh}
+  .frame-img.h-22{height:22vh}
+  .frame-img.h-26{height:26vh}
+  .frame-img.h-28{height:28vh}
+  .frame-cap{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;margin-top:.8vh;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.72}
+  .frame-cap .pf{font-family:var(--serif-zh);font-weight:600;font-size:max(13px,1vw);letter-spacing:.04em;text-transform:none;opacity:.94}
+  .frame-cap .nb{font-family:var(--serif-en);font-style:italic;font-size:max(15px,1.2vw);letter-spacing:.02em;text-transform:none;opacity:.88}
+  .frame-cap .idx{font-family:var(--mono);opacity:.5}
+  figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
+  figure.tile > .frame-img{flex:0 0 auto}
+
+  /* ============ 导航 ============ */
+  #nav{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
+  #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
+  #nav .dot.active{background:rgba(255,255,255,.95);width:22px;border-radius:999px}
+  body.light-bg #nav{background:rgba(255,255,255,.25)}
+  body.light-bg #nav .dot{background:rgba(var(--ink-rgb),.25)}
+  body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
+  #hint{position:fixed;bottom:3vh;right:3vw;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
+  body.low-power #hint{opacity:.72;color:var(--paper);mix-blend-mode:normal}
+  body.light-bg.low-power #hint{color:var(--ink)}
+
+  /* ============================================================
+     ============ LAYOUTS API · 面向 agent 的类（v2）============
+     所有 layouts.md 中的骨架都基于下面这套命名。
+     如果你在 layouts.md 里看到某个类，它必须在下面有定义。
+     ============================================================ */
+
+  /* ---------- .frame：每页主内容容器 ---------- */
+  .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  /* 当 .frame 同时加了 grid 类时，grid 的 display:grid 覆盖 flex */
+  .frame.grid-2-7-5,
+  .frame.grid-2-6-6,
+  .frame.grid-2-8-4,
+  .frame.grid-3-3,
+  .frame.grid-6{display:grid}
+
+  /* ---------- 标题层级（API 名称，衬线为主） ---------- */
+  .h-hero{
+    font-family:var(--serif-zh);
+    font-weight:900;
+    font-size:10vw;
+    line-height:.96;
+    letter-spacing:-.02em;
+  }
+  .h-xl{
+    font-family:var(--serif-zh);
+    font-weight:700;
+    font-size:6.2vw;
+    line-height:1.08;
+    letter-spacing:-.01em;
+  }
+  .h-sub{
+    font-family:var(--serif-zh);
+    font-weight:500;
+    font-size:3.1vw;
+    line-height:1.25;
+    letter-spacing:0;
+    opacity:.7;
+  }
+  .h-md{
+    font-family:var(--serif-zh);
+    font-weight:600;
+    font-size:2.3vw;
+    line-height:1.3;
+  }
+  /* 英文标题专用（Playfair 衬线） */
+  .h-hero-en,.h-xl-en{font-family:var(--serif-en);letter-spacing:-.025em}
+
+  /* ---------- lead 引语 ---------- */
+  .lead{
+    font-family:var(--serif-zh);
+    font-weight:400;
+    font-size:1.75vw;
+    line-height:1.5;
+    opacity:.86;
+  }
+
+  /* ---------- meta-row 底部元数据 ---------- */
+  .meta-row{
+    display:flex;
+    gap:1.2em;
+    align-items:baseline;
+    flex-wrap:wrap;
+    font-family:var(--mono);
+    font-size:max(12px,.92vw);
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    opacity:.6;
+  }
+
+  /* ---------- stat-card（数据大字报用） ---------- */
+  .stat-card{
+    display:flex;
+    flex-direction:column;
+    gap:.8vh;
+    align-items:flex-start;
+    padding-top:1.6vh;
+    border-top:1px solid currentColor;
+    border-color:rgba(127,127,127,.3);
+  }
+  .stat-card .stat-label{
+    font-family:var(--mono);
+    font-size:max(10px,.78vw);
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    opacity:.55;
+  }
+  .stat-card .stat-nb{
+    font-family:var(--serif-en);
+    font-weight:800;
+    font-size:5.8vw;
+    line-height:.9;
+    letter-spacing:-.03em;
+    font-feature-settings:"tnum";
+    margin-top:.4vh;
+  }
+  .stat-card .stat-nb .stat-unit{
+    font-family:var(--serif-zh);
+    font-weight:500;
+    font-size:.38em;
+    letter-spacing:0;
+    opacity:.72;
+    margin-left:.14em;
+  }
+  .stat-card .stat-note{
+    font-family:var(--sans-zh);
+    font-weight:400;
+    font-size:max(13px,1.05vw);
+    line-height:1.5;
+    opacity:.72;
+    margin-top:.6vh;
+  }
+  /* 当 stat-card 用于 grid-4（2x2），数字适度放大；若页面有标题+引文在上方，可内联 style 覆盖为更小值 */
+  .grid-4 .stat-card .stat-nb{font-size:5vw}
+  /* 当只有 3 个，字也可以稍大 */
+  .grid-3 .stat-card .stat-nb{font-size:6.8vw}
+
+  /* ---------- pipeline（流水线） ---------- */
+  .pipeline-section{
+    margin-top:4.4vh;
+    padding-top:2.8vh;
+    border-top:1px dashed rgba(127,127,127,.32);
+  }
+  .pipeline-section:first-of-type{
+    border-top:0;
+    padding-top:0;
+    margin-top:3vh;
+  }
+  .pipeline-label{
+    font-family:var(--mono);
+    font-size:max(11px,.85vw);
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    opacity:.62;
+    margin-bottom:2.2vh;
+  }
+  .pipeline{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:1.2vw;
+  }
+  .pipeline[data-cols="3"]{grid-template-columns:repeat(3,1fr)}
+  .pipeline[data-cols="4"]{grid-template-columns:repeat(4,1fr)}
+  .pipeline[data-cols="6"]{grid-template-columns:repeat(6,1fr)}
+  .step{
+    display:flex;
+    flex-direction:column;
+    gap:.8vh;
+    padding-top:1.4vh;
+    border-top:1px solid currentColor;
+    border-color:rgba(127,127,127,.35);
+  }
+  .step-nb{
+    font-family:var(--serif-en);
+    font-style:italic;
+    font-weight:500;
+    font-size:1.15vw;
+    opacity:.45;
+  }
+  .step-title{
+    font-family:var(--sans-zh);
+    font-weight:700;
+    font-size:1.55vw;
+    letter-spacing:.01em;
+    line-height:1.2;
+  }
+  .step-desc{
+    font-family:var(--sans-zh);
+    font-weight:400;
+    font-size:max(12px,.95vw);
+    line-height:1.45;
+    opacity:.72;
+  }
+
+  /* ---------- 网格（layouts.md 所用） ---------- */
+  /* 这些类独立挂到任何容器上都能生效，不依赖 .frame 复合选择器 */
+  .grid-2-7-5{display:grid;grid-template-columns:7fr 5fr;gap:3vw 4vh;align-items:start}
+  .grid-2-6-6{display:grid;grid-template-columns:1fr 1fr;gap:3vw 4vh;align-items:start}
+  .grid-2-8-4{display:grid;grid-template-columns:8fr 4fr;gap:3vw 4vh;align-items:start}
+  .grid-3-3{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    grid-auto-rows:minmax(0,1fr);
+    gap:2.4vh 2vw;
+  }
+  /* grid-6 已在旧样式里定义为 3x2，这里仅补 align */
+
+  /* ---------- 图片 frame-img（layouts.md 主命名） ---------- */
+  /* 在旧样式里已定义，这里补 img-cap 命名别名与增强 */
+  figure.frame-img{margin:0;display:flex;flex-direction:column;min-width:0}
+  .img-cap{
+    display:block;
+    margin-top:.8vh;
+    font-family:var(--mono);
+    font-size:max(10px,.8vw);
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    opacity:.6;
+  }
+  /* callout src 命名别名 */
+  .callout-src{
+    display:block;
+    margin-top:1.6vh;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    opacity:.6;
+  }
+
+  /* ---------- chrome & foot 补位（layouts.md 简单写法） ---------- */
+  .chrome{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.62}
+  .foot{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.18em;text-transform:uppercase;opacity:.5}
+
+  /* ============ 动效系统(Motion One 驱动) ============
+     所有 [data-anim] 元素默认隐藏,进入页面时由 JS 逐个揭示。
+     - cascade(默认):按 DOM 顺序 stagger 120ms 淡入 + y:16→0
+     - hero(hero 页自动):慢一点的 stagger 180ms
+     - quote(含 [data-anim="line"]):逐行 600ms 淡入
+     - directional(含 [data-anim="left|right"]):左→分隔线→右
+     - pipeline(data-animate="pipeline"):Space/→ 手动推进
+     Motion One 没加载成功时(CDN 断 + 本地丢),所有 [data-anim] 会兜底显示。
+  */
+  [data-anim]{opacity:1}
+  body.motion-ready [data-anim]{opacity:0}
+  body.motion-ready [data-anim="left"]{transform:translateX(-24px)}
+  body.motion-ready [data-anim="right"]{transform:translateX(24px)}
+  body.motion-ready [data-anim="line"]{opacity:0;transform:translateY(10px)}
+  body.motion-ready [data-animate="pipeline"] [data-anim]{opacity:.15}
+  body.low-power #deck{transition:none!important}
+  body.low-power *,
+  body.low-power *::before,
+  body.low-power *::after{animation:none!important;transition:none!important}
+  body.low-power.motion-ready [data-anim],
+  body.low-power [data-anim]{opacity:1!important;transform:none!important}
+
+  /* ---------- 响应式降级 ---------- */
+  @media (max-width:900px){
+    .display{font-size:16vw}
+    .display-zh{font-size:12vw}
+    .h1-zh{font-size:7vw}
+    .h-hero{font-size:14vw}
+    .h-xl{font-size:9vw}
+    .pipeline{grid-template-columns:repeat(2,1fr)}
+    .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<script>
+  (function(){
+    const KEY = 'guizang-ppt-low-power';
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stored = localStorage.getItem(KEY);
+    window.__lowPowerMode = stored === '1' || (stored === null && reduced);
+    function updateHint(){
+      const hint = document.getElementById('hint');
+      if(hint) hint.textContent = `← → 翻页 · B ${window.__lowPowerMode ? '动态' : '静态'} · ESC 索引`;
+    }
+    window.__setLowPowerMode = function(on, opts={}){
+      window.__lowPowerMode = !!on;
+      document.body.classList.toggle('low-power', window.__lowPowerMode);
+      if(opts.persist !== false) localStorage.setItem(KEY, window.__lowPowerMode ? '1' : '0');
+      if(window.__lowPowerMode && document.getAnimations){
+        document.getAnimations().forEach(a=>a.cancel());
+      }
+      updateHint();
+      dispatchEvent(new CustomEvent('ppt-low-power-change', {detail:{on:window.__lowPowerMode}}));
+      if(window.__playSlide) window.__playSlide(window.__currentSlideIndex || 0);
+    };
+    document.body.classList.toggle('low-power', window.__lowPowerMode);
+    addEventListener('DOMContentLoaded', updateHint, {once:true});
+  })();
+</script>
+
+<canvas id="bg-dark" class="bg"></canvas>
+<canvas id="bg-light" class="bg"></canvas>
+<div id="hint">← → 翻页 · B 静态 · ESC 索引</div>
+
+<div id="deck">
+
+<!-- ============================================================
+     SLIDES 插入区 · 在此处填充所有 <section class="slide ..."> 页面
+     每页模板参考 references/page-patterns.md
+     页面组件参考 references/components.md
+     ============================================================ -->
+
+
+  <section class="slide hero dark" aria-label="封面：讀線索，推時代">
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂</span></div>
+      <div class="right"><span>115 學年度</span><span>第二次定期評量</span></div>
+    </div>
+    <div class="frame" style="display:grid;grid-template-columns:1.1fr .9fr;align-content:center;align-items:center;gap:5vw;min-height:76vh">
+      <div>
+        <div class="kicker">課堂逐題解析 · HISTORY 01—16</div>
+        <h1 class="h-hero" style="font-size:8.2vw;line-height:1.12">讀線索，<br>推時代</h1>
+      </div>
+      <div style="max-width:35vw">
+        <p class="h-sub">歷史段考解析</p>
+        <p class="lead" style="margin-top:3vh">從制度、人物與文化交流，找出題幹背後的歷史脈絡。</p>
+        <div class="rule" style="margin:4vh 0 2vh"></div>
+        <div class="meta-row"><span>二年級社會科</span><span>·</span><span>教師授課版</span></div>
+      </div>
+    </div>
+    <div class="foot"><div class="title">臺中市立福科國中</div><div>HISTORY · 2026</div></div>
+  </section>
+
+  <section class="slide light" aria-label="2 / 19：16 題，四條歷史線索">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 試題全貌</span></div>
+      <div class="right"><span>115 學年度</span><span>02 / 19</span></div>
+    </div>
+    
+    <div class="frame" style="display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:center;padding-top:2vh">
+      <div>
+        <div class="kicker">先看全貌 · READ THE CLUES</div>
+        <h2 class="h-xl" style="font-size:5.2vw">16 題，<br>四條歷史線索</h2>
+        <p class="body-zh" style="max-width:42vw;margin-top:2.5vh">解題先辨認題型，再把線索接回時代背景。這份試題主要考查制度社會、人物事件、族群政權與文化交流。</p>
+        <div class="grid-2-6-6" style="margin-top:3vh;gap:1.8vw 2vh">
+          <div class="rowline"><div class="k">制度</div><div class="v">宋代文武、夜市、理學</div><div class="m">01</div></div>
+          <div class="rowline"><div class="k">人物</div><div class="v">李清照、利瑪竇、鄭和</div><div class="m">02</div></div>
+          <div class="rowline"><div class="k">政權</div><div class="v">蒙古、元代階級、宋遼</div><div class="m">03</div></div>
+          <div class="rowline"><div class="k">交流</div><div class="v">伊斯蘭、唐蕃往來</div><div class="m">04</div></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5vw;align-items:center">
+        <figure class="frame-img fit-contain" style="height:45vh"><img src="images/history-page-01.png" alt="歷史試題原卷第一頁，題目一至十"></figure>
+        <figure class="frame-img fit-contain" style="height:45vh"><img src="images/history-page-02.png" alt="歷史試題原卷第二頁，題目十一至十六"></figure>
+      </div>
+    </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 16 題，四條歷史線索</div>
+      <div>02 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide dark" aria-label="3 / 19：宋代為何「好男不當兵」？">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 歷史第 1 題</span></div>
+      <div class="right"><span>115 學年度</span><span>03 / 19</span></div>
+    </div>
+    
+      <div class="frame" style="padding-top:3vh">
+        <div class="kicker">題目 01 · 制度與社會</div>
+        <h2 class="h-xl" style="font-size:4.2vw;max-width:82vw">宋代為何「好男不當兵」？</h2>
+        <div class="grid-3" style="margin-top:5vh;align-items:start">
+          <div class="pillar"><div class="ic">01</div><div class="t">抓線索</div><div class="d">文人政治</div></div>
+          <div class="pillar"><div class="ic">02</div><div class="t">連脈絡</div><div class="d">宋代推行重文抑武，文官地位較高，武將受文官節制。民間俗語反映從軍地位不高，與宋代文人政治的社會觀感相符。</div></div>
+          <div class="pillar"><div class="ic">03</div><div class="t">選答案</div><div class="d">正解 <strong style="font-size:3vw">C</strong><br>文官居上，武將受制</div></div>
+        </div>
+      </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 宋代為何「好男不當兵」？</div>
+      <div>03 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide light" aria-label="4 / 19：鐘錶祖師如何促進中西交流？">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 歷史第 2 題</span></div>
+      <div class="right"><span>115 學年度</span><span>04 / 19</span></div>
+    </div>
+    
+      <div class="frame grid-2-6-6" style="padding-top:4vh;align-items:center">
+        <div>
+          <div class="kicker">題目 02 · 人物與交流</div>
+          <h2 class="h-xl" style="font-size:4.2vw">鐘錶祖師如何促進中西交流？</h2>
+          <p class="lead" style="margin-top:3vh">利瑪竇・穿儒服傳教</p>
+        </div>
+        <div style="border-left:1px solid currentColor;padding-left:4vw">
+          <div class="mid-num" style="font-size:7vw">答案 B</div>
+          <p class="body-zh" style="margin-top:2.7vh">明末耶穌會傳教士利瑪竇學習中文、穿儒服，與士人交往並介紹歐洲鐘錶等西方知識。《坤輿萬國全圖》也與利瑪竇相關。</p>
+          <div class="meta-row" style="margin-top:3vh"><span>記憶點</span><span>·</span><span>利瑪竇以中國文化接近士人</span></div>
+        </div>
+      </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 鐘錶祖師如何促進中西交流？</div>
+      <div>04 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide dark" aria-label="5 / 19：中西文化交流為何受阻？">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 歷史第 3 題</span></div>
+      <div class="right"><span>115 學年度</span><span>05 / 19</span></div>
+    </div>
+    
+      <div class="frame" style="padding-top:3vh">
+        <div class="kicker">題目 03 · 時序辨析</div>
+        <h2 class="h-xl" style="font-size:4.5vw">中西文化交流為何受阻？</h2>
+        <div class="pipeline" data-cols="3" style="margin-top:7vh;gap:3vw"><div class="step"><div class="step-nb">康熙年間</div><div class="step-title">中國禮儀之爭</div><div class="step-desc">清廷與天主教會衝突升高</div></div><div class="step"><div class="step-nb">其後</div><div class="step-title">傳教士介入政爭</div><div class="step-desc">宮廷關係進一步惡化</div></div><div class="step"><div class="step-nb">雍正年間</div><div class="step-title">清廷下令禁教</div><div class="step-desc">中西文化交流受阻</div></div></div>
+        <div class="callout" style="margin-top:6vh"><span class="q-big">答案 B · 先禮儀之爭與政爭，後雍正禁教</span></div>
+      </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 中西文化交流為何受阻？</div>
+      <div>05 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide light" aria-label="6 / 19：伊斯蘭文化交流留下什麼？">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 歷史第 4 題</span></div>
+      <div class="right"><span>115 學年度</span><span>06 / 19</span></div>
+    </div>
+    
+      <div class="frame grid-2-7-5" style="padding-top:4vh;align-items:center">
+        <div class="center" style="text-align:center;border-right:1px solid currentColor;padding-right:3vw">
+          <div class="kicker">題目 04 · 文化與交流</div>
+          <div class="big-num">B</div>
+          <div class="h3-zh" style="margin-top:2vh">正確選項</div>
+        </div>
+        <div>
+          <div class="kicker">線索｜元代・回回藥方</div>
+          <h2 class="h-xl" style="font-size:4.1vw">伊斯蘭文化交流留下什麼？</h2>
+          <p class="body-zh" style="margin-top:2.6vh">元代穆斯林（回回）活動頻繁，醫藥知識交流留下「回回藥方」等記錄。清靜寺在泉州、懷聖寺在廣州；怛羅斯之役後西傳的著名技術是造紙術。</p>
+          <div class="callout" style="margin-top:2.6vh"><span class="q-big">回回知識隨交流傳入</span></div>
+        </div>
+      </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 伊斯蘭文化交流留下什麼？</div>
+      <div>06 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide hero light" aria-label="7 / 19：李清照因何國破家散？">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 歷史第 5 題</span></div>
+      <div class="right"><span>115 學年度</span><span>07 / 19</span></div>
+    </div>
+    
+      <div class="frame" style="padding-top:3vh">
+        <div class="kicker">題目 05 · 時序推理</div>
+        <h2 class="h-xl" style="font-size:4.5vw">李清照因何國破家散？</h2>
+        <div class="pipeline" data-cols="4" style="margin-top:6vh;gap:2vw"><div class="step"><div class="step-nb">01</div><div class="step-title">聯金攻遼</div></div><div class="step"><div class="step-nb">02</div><div class="step-title">金軍南下</div></div><div class="step"><div class="step-nb">03</div><div class="step-title">靖康之變</div></div><div class="step"><div class="step-nb">04</div><div class="step-title">李清照南渡</div></div></div>
+        <div class="split" style="margin-top:5vh;align-items:center">
+          <p class="lead" style="max-width:58vw">把人物命運放回事件順序，就能判斷國破家散的歷史背景。</p>
+          <div class="callout" style="min-width:18vw"><span class="q-big">答案 B</span><span class="cite">聯金攻遼，埋下北宋亡國伏筆</span></div>
+        </div>
+      </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 李清照因何國破家散？</div>
+      <div>07 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide dark" aria-label="8 / 19：宋代夜市繁盛的關鍵是？">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 歷史第 6 題</span></div>
+      <div class="right"><span>115 學年度</span><span>08 / 19</span></div>
+    </div>
+    
+      <div class="frame grid-2-6-6" style="padding-top:4vh;align-items:center">
+        <div>
+          <div class="kicker">題目 06 · 制度與社會</div>
+          <h2 class="h-xl" style="font-size:4.2vw">宋代夜市繁盛的關鍵是？</h2>
+          <p class="lead" style="margin-top:3vh">坊市限制逐漸鬆弛</p>
+        </div>
+        <div style="border-left:1px solid currentColor;padding-left:4vw">
+          <div class="mid-num" style="font-size:7vw">答案 C</div>
+          <p class="body-zh" style="margin-top:2.7vh">宋代城市商業發達，坊市界線與營業時間限制逐漸鬆弛，夜市、早市盛行。南宋臨安仍有繁盛夜市，並未消失。</p>
+          <div class="meta-row" style="margin-top:3vh"><span>記憶點</span><span>·</span><span>坊市限制鬆，夜市自然旺</span></div>
+        </div>
+      </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 宋代夜市繁盛的關鍵是？</div>
+      <div>08 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide light" aria-label="9 / 19：西塔拉不可能經歷哪件事？">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 歷史第 7 題</span></div>
+      <div class="right"><span>115 學年度</span><span>09 / 19</span></div>
+    </div>
+    
+      <div class="frame" style="padding-top:3vh">
+        <div class="kicker">題目 07 · 時序推理</div>
+        <h2 class="h-xl" style="font-size:4.5vw">西塔拉不可能經歷哪件事？</h2>
+        <div class="pipeline" data-cols="3" style="margin-top:6vh;gap:2vw"><div class="step"><div class="step-nb">01</div><div class="step-title">蒙古西征</div></div><div class="step"><div class="step-nb">02</div><div class="step-title">忽必烈建元</div></div><div class="step"><div class="step-nb">03</div><div class="step-title">1279 滅南宋</div></div></div>
+        <div class="split" style="margin-top:5vh;align-items:center">
+          <p class="lead" style="max-width:58vw">西塔拉在忽必烈建元前已遇害，故不可能經歷蒙古滅南宋。</p>
+          <div class="callout" style="min-width:18vw"><span class="q-big">答案 D</span><span class="cite">辨認年代先後</span></div>
+        </div>
+      </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 西塔拉不可能經歷哪件事？</div>
+      <div>09 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide dark" aria-label="10 / 19：若活到元朝，西塔拉屬哪一階級？">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 歷史第 8 題</span></div>
+      <div class="right"><span>115 學年度</span><span>10 / 19</span></div>
+    </div>
+    
+      <div class="frame grid-2-7-5" style="padding-top:4vh;align-items:center">
+        <div class="center" style="text-align:center;border-right:1px solid currentColor;padding-right:3vw">
+          <div class="kicker">題目 08 · 族群與政權</div>
+          <div class="big-num">B</div>
+          <div class="h3-zh" style="margin-top:2vh">正確選項</div>
+        </div>
+        <div>
+          <div class="kicker">線索｜阿拉伯、波斯人士</div>
+          <h2 class="h-xl" style="font-size:4.1vw">若活到元朝，西塔拉屬哪一階級？</h2>
+          <p class="body-zh" style="margin-top:2.6vh">元代將人民大致分為蒙古人、色目人、漢人、南人四等。來自阿拉伯、波斯一帶者通常被歸入色目人。</p>
+          <div class="callout" style="margin-top:2.6vh"><span class="q-big">阿拉伯、波斯多歸色目</span></div>
+        </div>
+      </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 若活到元朝，西塔拉屬哪一階級？</div>
+      <div>10 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide light" aria-label="11 / 19：哪一項是理學的正確描述？">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 歷史第 9 題</span></div>
+      <div class="right"><span>115 學年度</span><span>11 / 19</span></div>
+    </div>
+    
+      <div class="frame" style="padding-top:3vh">
+        <div class="kicker">題目 09 · 思想與文化</div>
+        <h2 class="h-xl" style="font-size:4.2vw;max-width:82vw">哪一項是理學的正確描述？</h2>
+        <div class="grid-3" style="margin-top:5vh;align-items:start">
+          <div class="pillar"><div class="ic">01</div><div class="t">抓線索</div><div class="d">儒學吸收佛、道思想</div></div>
+          <div class="pillar"><div class="ic">02</div><div class="t">連脈絡</div><div class="d">宋代儒者吸收佛、道思想，重新詮釋儒家經典，形成理學。朱熹是南宋人，集理學大成；他為四書作注，不是四書的作者。</div></div>
+          <div class="pillar"><div class="ic">03</div><div class="t">選答案</div><div class="d">正解 <strong style="font-size:3vw">A</strong><br>儒學吸收佛、道思想</div></div>
+        </div>
+      </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 哪一項是理學的正確描述？</div>
+      <div>11 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide hero dark" aria-label="12 / 19：吐蕃「赭面」習俗如何傳入唐人生活？">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 歷史第 10 題</span></div>
+      <div class="right"><span>115 學年度</span><span>12 / 19</span></div>
+    </div>
+    
+      <div class="frame grid-2-6-6" style="padding-top:4vh;align-items:center">
+        <div>
+          <div class="kicker">題目 10 · 文化與交流</div>
+          <h2 class="h-xl" style="font-size:4.2vw">吐蕃「赭面」習俗如何傳入唐人生活？</h2>
+          <p class="lead" style="margin-top:3vh">唐蕃聯姻</p>
+        </div>
+        <div style="border-left:1px solid currentColor;padding-left:4vw">
+          <div class="mid-num" style="font-size:7vw">答案 D</div>
+          <p class="body-zh" style="margin-top:2.7vh">唐朝曾以文成公主、金城公主與吐蕃聯姻，促進政治與文化交流。習俗傳播可反映長期交往的影響。</p>
+          <div class="meta-row" style="margin-top:3vh"><span>記憶點</span><span>·</span><span>和親帶動文化往來</span></div>
+        </div>
+      </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 吐蕃「赭面」習俗如何傳入唐人生活？</div>
+      <div>12 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide light" aria-label="13 / 19：鄭和下西洋帶來何種影響？">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 歷史第 11 題</span></div>
+      <div class="right"><span>115 學年度</span><span>13 / 19</span></div>
+    </div>
+    
+      <div class="frame" style="padding-top:3vh;display:grid;grid-template-columns:.78fr 1.22fr;gap:5vw;align-items:center">
+        <div>
+          <div class="kicker">HISTORY · 11</div>
+          <div class="h2-zh" style="margin-bottom:2vh">人物與交流</div>
+          <div class="big-num" style="font-size:10vw">D</div>
+          <div class="tag" style="margin-top:2vh">正解</div>
+        </div>
+        <div>
+          <h2 class="h-xl" style="font-size:4.2vw">鄭和下西洋帶來何種影響？</h2>
+          <div class="rowline" style="margin-top:2.5vh"><div class="k">線索</div><div class="v">朝貢體制下的貿易</div><div class="m">CLUE</div></div>
+          <p class="body-zh" style="margin-top:2.5vh">鄭和船隊航行於南海、印度洋，最遠到達非洲東岸，並未抵達美洲。明朝以朝貢與冊封制度，與各國進行貿易。</p>
+          <div class="callout" style="margin-top:2.5vh"><span class="q-big">朝貢名義下的遠洋貿易</span></div>
+        </div>
+      </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 鄭和下西洋帶來何種影響？</div>
+      <div>13 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide dark" aria-label="14 / 19：哪一組曾建立相對對等關係？">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 歷史第 12 題</span></div>
+      <div class="right"><span>115 學年度</span><span>14 / 19</span></div>
+    </div>
+    
+      <div class="frame grid-2-7-5" style="padding-top:4vh;align-items:center">
+        <div class="center" style="text-align:center;border-right:1px solid currentColor;padding-right:3vw">
+          <div class="kicker">題目 12 · 族群與政權</div>
+          <div class="big-num">C</div>
+          <div class="h3-zh" style="margin-top:2vh">正確選項</div>
+        </div>
+        <div>
+          <div class="kicker">線索｜北宋與遼</div>
+          <h2 class="h-xl" style="font-size:4.1vw">哪一組曾建立相對對等關係？</h2>
+          <p class="body-zh" style="margin-top:2.6vh">北宋與遼簽訂澶淵之盟，約定兄弟之國，呈現相對對等的外交關係。</p>
+          <div class="callout" style="margin-top:2.6vh"><span class="q-big">澶淵之盟，宋遼相對平等</span></div>
+        </div>
+      </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 哪一組曾建立相對對等關係？</div>
+      <div>14 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide light" aria-label="15 / 19：地瓜、馬鈴薯、玉米原產哪一洲？">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 歷史第 13 題</span></div>
+      <div class="right"><span>115 學年度</span><span>15 / 19</span></div>
+    </div>
+    
+      <div class="frame grid-2-7-5" style="padding-top:4vh;align-items:center">
+        <div>
+          <div class="kicker">題目 13 · 圖像線索</div>
+          <h2 class="h-xl" style="font-size:4vw">地瓜、馬鈴薯、玉米原產哪一洲？</h2>
+          <p class="body-zh" style="margin-top:2.5vh">題圖提到地瓜、旋風薯條（馬鈴薯）及玉米。三種作物均原產於美洲，因此應回答「美洲」。</p>
+          <div class="callout" style="margin-top:3vh"><span class="q-big">答案 B · 美洲</span></div>
+        </div>
+        <figure class="frame-img fit-contain" style="height:49vh">
+          <img src="images/13-food-panel.png" alt="原卷題圖：夜市食物及地瓜、馬鈴薯、玉米原生地判讀">
+          <figcaption class="img-cap">原卷情境圖 · 美洲作物判讀</figcaption>
+        </figure>
+      </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 地瓜、馬鈴薯、玉米原產哪一洲？</div>
+      <div>15 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide dark" aria-label="16 / 19：蒙古與清朝的正確敘述？">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 歷史第 14 題</span></div>
+      <div class="right"><span>115 學年度</span><span>16 / 19</span></div>
+    </div>
+    
+      <div class="frame grid-2-6-6" style="padding-top:4vh;align-items:center">
+        <div>
+          <div class="kicker">題目 14 · 族群與政權</div>
+          <h2 class="h-xl" style="font-size:4.2vw">蒙古與清朝的正確敘述？</h2>
+          <p class="lead" style="margin-top:3vh">蒙古帝國版圖</p>
+        </div>
+        <div style="border-left:1px solid currentColor;padding-left:4vw">
+          <div class="mid-num" style="font-size:7vw">答案 A</div>
+          <p class="body-zh" style="margin-top:2.7vh">題目中的「□□」指元朝前身的蒙古政權，「☆☆」指清朝。蒙古帝國勢力橫跨歐亞；康、雍、乾盛世則屬清朝。</p>
+          <div class="meta-row" style="margin-top:3vh"><span>記憶點</span><span>·</span><span>蒙古勢力曾席捲歐亞</span></div>
+        </div>
+      </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 蒙古與清朝的正確敘述？</div>
+      <div>16 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide light" aria-label="17 / 19：元代阿拉伯商人可能經歷什麼？">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 歷史第 15 題</span></div>
+      <div class="right"><span>115 學年度</span><span>17 / 19</span></div>
+    </div>
+    
+      <div class="frame" style="padding-top:3vh;display:grid;grid-template-columns:.78fr 1.22fr;gap:5vw;align-items:center">
+        <div>
+          <div class="kicker">HISTORY · 15</div>
+          <div class="h2-zh" style="margin-bottom:2vh">族群與政權</div>
+          <div class="big-num" style="font-size:10vw">C</div>
+          <div class="tag" style="margin-top:2vh">正解</div>
+        </div>
+        <div>
+          <h2 class="h-xl" style="font-size:4.2vw">元代阿拉伯商人可能經歷什麼？</h2>
+          <div class="rowline" style="margin-top:2.5vh"><div class="k">線索</div><div class="v">泉州・色目人</div><div class="m">CLUE</div></div>
+          <p class="body-zh" style="margin-top:2.5vh">元代泉州是重要貿易港，朝廷重用色目人，部分人擔任財政及行政職務，因此可能受聘處理財政。</p>
+          <div class="callout" style="margin-top:2.5vh"><span class="q-big">色目人可參與政務</span></div>
+        </div>
+      </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 元代阿拉伯商人可能經歷什麼？</div>
+      <div>17 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide hero light" aria-label="18 / 19：明末官員日記可能記下什麼？">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 歷史第 16 題</span></div>
+      <div class="right"><span>115 學年度</span><span>18 / 19</span></div>
+    </div>
+    
+      <div class="frame grid-2-7-5" style="padding-top:4vh;align-items:center">
+        <div class="center" style="text-align:center;border-right:1px solid currentColor;padding-right:3vw">
+          <div class="kicker">題目 16 · 經濟與社會</div>
+          <div class="big-num">D</div>
+          <div class="h3-zh" style="margin-top:2vh">正確選項</div>
+        </div>
+        <div>
+          <div class="kicker">線索｜商品經濟・海外貿易</div>
+          <h2 class="h-xl" style="font-size:4.1vw">明末官員日記可能記下什麼？</h2>
+          <p class="body-zh" style="margin-top:2.6vh">明末商品經濟與海外貿易發展，絲綢、瓷器外銷興盛，商業家族可能獲利。明代寶鈔後期信用低落，白銀與銅錢仍廣泛使用。</p>
+          <div class="callout" style="margin-top:2.6vh"><span class="q-big">外銷商品帶動商業獲利</span></div>
+        </div>
+      </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 明末官員日記可能記下什麼？</div>
+      <div>18 — 19</div>
+    </div>
+  </section>
+
+  <section class="slide dark" aria-label="全科答案表">
+    
+    <div class="chrome">
+      <div class="left"><span>福科國中</span><span class="sep"></span><span>歷史課堂 · 答案速查</span></div>
+      <div class="right"><span>115 學年度</span><span>19 / 19</span></div>
+    </div>
+    <div class="frame" style="padding-top:2vh;display:flex;flex-direction:column;justify-content:center">
+      <div class="kicker">答案速查 · 原卷答案卷整理</div>
+      <h2 class="h-xl" style="font-size:5vw">全科答案</h2>
+      <div style="display:grid;grid-template-columns:1fr;gap:1.5vh;margin-top:2vh">
+        <section><div class="kicker">歷史</div><div style="display:flex;gap:2.1vw;align-items:center;min-height:3.5vh;font-family:var(--serif-en);font-size:1.45vw"><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">01</b> <strong>C</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">02</b> <strong>B</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">03</b> <strong>B</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">04</b> <strong>B</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">05</b> <strong>B</strong></span></div><div style="display:flex;gap:2.1vw;align-items:center;min-height:3.5vh;font-family:var(--serif-en);font-size:1.45vw"><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">06</b> <strong>C</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">07</b> <strong>D</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">08</b> <strong>B</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">09</b> <strong>A</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">10</b> <strong>D</strong></span></div><div style="display:flex;gap:2.1vw;align-items:center;min-height:3.5vh;font-family:var(--serif-en);font-size:1.45vw"><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">11</b> <strong>D</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">12</b> <strong>C</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">13</b> <strong>B</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">14</b> <strong>A</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">15</b> <strong>C</strong></span></div><div style="display:flex;gap:2.1vw;align-items:center;min-height:3.5vh;font-family:var(--serif-en);font-size:1.45vw"><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">16</b> <strong>D</strong></span></div></section>
+        <section><div class="kicker">公民</div><div style="display:flex;gap:2.1vw;align-items:center;min-height:3.5vh;font-family:var(--serif-en);font-size:1.45vw"><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">17</b> <strong>B</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">18</b> <strong>A</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">19</b> <strong>B</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">20</b> <strong>A</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">21</b> <strong>D</strong></span></div><div style="display:flex;gap:2.1vw;align-items:center;min-height:3.5vh;font-family:var(--serif-en);font-size:1.45vw"><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">22</b> <strong>B</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">23</b> <strong>A</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">24</b> <strong>B</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">25</b> <strong>D</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">26</b> <strong>D</strong></span></div><div style="display:flex;gap:2.1vw;align-items:center;min-height:3.5vh;font-family:var(--serif-en);font-size:1.45vw"><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">27</b> <strong>D</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">28</b> <strong>B</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">29</b> <strong>D</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">30</b> <strong>C</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">31</b> <strong>D</strong></span></div><div style="display:flex;gap:2.1vw;align-items:center;min-height:3.5vh;font-family:var(--serif-en);font-size:1.45vw"><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">32</b> <strong>C</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">33</b> <strong>D</strong></span></div></section>
+        <section><div class="kicker">地理</div><div style="display:flex;gap:2.1vw;align-items:center;min-height:3.5vh;font-family:var(--serif-en);font-size:1.45vw"><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">34</b> <strong>C</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">35</b> <strong>A</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">36</b> <strong>A</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">37</b> <strong>B</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">38</b> <strong>D</strong></span></div><div style="display:flex;gap:2.1vw;align-items:center;min-height:3.5vh;font-family:var(--serif-en);font-size:1.45vw"><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">39</b> <strong>C</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">40</b> <strong>D</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">41</b> <strong>B</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">42</b> <strong>B</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">43</b> <strong>A</strong></span></div><div style="display:flex;gap:2.1vw;align-items:center;min-height:3.5vh;font-family:var(--serif-en);font-size:1.45vw"><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">44</b> <strong>A</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">45</b> <strong>B</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">46</b> <strong>D</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">47</b> <strong>C</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">48</b> <strong>D</strong></span></div><div style="display:flex;gap:2.1vw;align-items:center;min-height:3.5vh;font-family:var(--serif-en);font-size:1.45vw"><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">49</b> <strong>B</strong></span><span style="white-space:nowrap"><b style="font-size:.82em;opacity:.72">50</b> <strong>C</strong></span></div></section>
+      </div>
+      <p class="meta" style="margin-top:2vh">本簡報僅解析歷史 1–16 題；公民、地理只列答案。</p>
+    </div>
+    
+    <div class="foot">
+      <div class="title">二年級社會科第二次定期評量 · 全科答案 · 公民地理不解析</div>
+      <div>19 — 19</div>
+    </div>
+  </section>
+
+</div>
+
+<div id="nav"></div>
+
+<script>
+/* =============== WebGL 双背景 ===============
+   深色页：Holographic Dispersion（全息色散 · 钛金暗流）—— 彩虹微扰、鼠标径向涟漪
+   浅色页：Spiral Vortex（旋转涡流 · 银色珍珠）—— domain-warp 流动、无中心
+   修改风格请参考 references/webgl-backgrounds.md
+*/
+const VS = `attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}`;
+
+const FS_DARK = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+vec3 palette(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv*2.0-1.0;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse*2.0-1.0;m.x*=u_resolution.x/u_resolution.y;
+  float md=length(p-m);
+  float mr=sin(md*15.0-u_time*4.0)*exp(-md*3.0);p+=mr*0.08;
+  vec2 p0=p;
+  for(float i=1.0;i<4.0;i++){
+    p.x+=0.1/i*sin(i*3.0*p.y+u_time*0.4)+0.05;
+    p.y+=0.1/i*cos(i*2.0*p.x+u_time*0.3)-0.05;
+  }
+  float r=length(p);float ang=atan(p.y,p.x);
+  vec3 a=vec3(0.12,0.12,0.13);
+  vec3 b=vec3(0.03,0.04,0.05);
+  vec3 c=vec3(1.0,1.0,1.0);
+  vec3 d=vec3(0.1,0.2,0.4);
+  vec3 col=palette(r*1.5+p0.x*0.5+u_time*0.1,a,b,c,d);
+  float disp=sin(r*25.0-u_time*1.5+ang*2.0)*0.5+0.5;
+  col+=vec3(disp*0.015,disp*0.01,disp*0.02);
+  float hi=pow(sin(p.x*4.0+p.y*3.0+u_time)*0.5+0.5,8.0);
+  col+=hi*0.08;
+  vec3 base=vec3(0.05,0.05,0.06);
+  col=mix(base,col,0.85);
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const FS_LIGHT = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  float a=hash(i),b=hash(i+vec2(1,0));
+  float c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+  vec2 u=f*f*(3.0-2.0*f);
+  return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.5;
+  mat2 m=mat2(0.80,0.60,-0.60,0.80);
+  for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.02;a*=0.5;}
+  return v;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse;m.x*=u_resolution.x/u_resolution.y;
+  vec2 md=p-m;float dl=length(md);
+  p+=normalize(md+vec2(0.0001))*exp(-dl*5.0)*0.03;
+  vec2 q=vec2(fbm(p*1.8+u_time*0.07),fbm(p*1.8+vec2(5.2,1.3)+u_time*0.06));
+  vec2 r=vec2(fbm(p*2.0+q*1.3+vec2(1.7,9.2)+u_time*0.05),
+              fbm(p*2.0+q*1.3+vec2(8.3,2.8)+u_time*0.04));
+  float f=fbm(p*2.2+r*1.5);
+  vec3 silverDark=vec3(0.86,0.85,0.84);
+  vec3 paper=vec3(0.955,0.945,0.925);
+  vec3 col=mix(silverDark,paper,f);
+  float ph=r.x*2.2+u_time*0.35;
+  col+=vec3(0.78,0.62,0.92)*sin(ph)*0.055;
+  col+=vec3(0.55,0.72,0.95)*sin(ph*0.8+2.0)*0.05;
+  float hl=smoothstep(0.48,0.92,f);
+  col+=hl*0.06;
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const mouse={x:0.5,y:0.5};
+addEventListener('mousemove',e=>{mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight});
+
+function bootGL(canvasId, fsSrc){
+  const canvas=document.getElementById(canvasId);
+  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+  if(!gl) return ()=>false;
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,mk(gl.VERTEX_SHADER,VS));
+  gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,fsSrc));
+  gl.linkProgram(prog);gl.useProgram(prog);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+  const pos=gl.getAttribLocation(prog,'position');
+  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+  const lRes=gl.getUniformLocation(prog,'u_resolution');
+  const lT=gl.getUniformLocation(prog,'u_time');
+  const lM=gl.getUniformLocation(prog,'u_mouse');
+  const resize=()=>{
+    const d=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=innerWidth*d;canvas.height=innerHeight*d;
+    gl.viewport(0,0,canvas.width,canvas.height);
+  };
+  addEventListener('resize',resize);resize();
+  return (tSec)=>{
+    gl.uniform2f(lRes,canvas.width,canvas.height);
+    gl.uniform1f(lT,tSec);
+    gl.uniform2f(lM,mouse.x,1-mouse.y);
+    gl.drawArrays(gl.TRIANGLES,0,6);
+    return true;
+  };
+}
+let drawDark=null, drawLight=null, glRAF=0, glT0=Date.now();
+function startGL(){
+  if(window.__lowPowerMode || glRAF) return;
+  if(!drawDark) drawDark=bootGL('bg-dark',FS_DARK);
+  if(!drawLight) drawLight=bootGL('bg-light',FS_LIGHT);
+  glT0=Date.now();
+  function loop(){
+    if(window.__lowPowerMode){glRAF=0;return;}
+    const t=(Date.now()-glT0)/1000;
+    drawDark(t);drawLight(t);
+    glRAF=requestAnimationFrame(loop);
+  }
+  glRAF=requestAnimationFrame(loop);
+}
+function stopGL(){
+  if(glRAF) cancelAnimationFrame(glRAF);
+  glRAF=0;
+}
+startGL();
+addEventListener('ppt-low-power-change', e=>{e.detail.on ? stopGL() : startGL();});
+
+// =============== 导航（翻页 / 圆点 / 键盘 / 滚轮 / 触屏） ===============
+const deck=document.getElementById('deck');
+const slides=deck.querySelectorAll('.slide');
+const nav=document.getElementById('nav');
+let idx=0,total=slides.length,lock=false;
+
+// 关键：矫正 deck 宽度为 total * 100vw，否则翻页会错位
+deck.style.width=(total*100)+'vw';
+
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+
+function go(n){
+  if(lock)return;
+  idx=Math.max(0,Math.min(total-1,n));
+  window.__currentSlideIndex = idx;
+  deck.style.transform=`translateX(${-idx*100}vw)`;
+  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  /* 主题切换：优先读 data-theme，其次从 class（light/dark）推断 */
+  const el=slides[idx];
+  const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
+  document.body.classList.toggle('light-bg',th==='light');
+  /* 动效：翻页过渡中段触发当前页的入场动画（由 motion-boot 注册） */
+  if(window.__playSlide) setTimeout(()=>window.__playSlide(idx), 450);
+  lock=true;setTimeout(()=>lock=false,700);
+}
+
+/* =============== ESC 索引视图 =============== */
+let overviewOn=false;
+const ov=document.createElement('div');
+ov.id='overview';
+ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(var(--ink-rgb),.92);backdrop-filter:blur(12px);display:none;overflow-y:auto;padding:4vh 4vw';
+document.body.appendChild(ov);
+
+function buildOverview(){
+  ov.innerHTML='';
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:2vh 1.6vw;max-width:90vw;margin:0 auto';
+  slides.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.style.cssText='cursor:pointer;border-radius:6px;overflow:hidden;border:2px solid '+(i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)')+';transition:border-color .2s';
+    card.onmouseenter=()=>card.style.borderColor='rgba(var(--paper-rgb),.6)';
+    card.onmouseleave=()=>card.style.borderColor=i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)';
+    const wrap=document.createElement('div');
+    wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
+    const clone=s.cloneNode(true);
+    clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
+    wrap.appendChild(clone);
+    const label=document.createElement('div');
+    label.style.cssText='padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper);opacity:.7';
+    label.textContent=(i+1)+' / '+total;
+    card.appendChild(wrap);
+    card.appendChild(label);
+    card.onclick=()=>{toggleOverview();go(i)};
+    grid.appendChild(card);
+  });
+  ov.appendChild(grid);
+}
+
+function toggleOverview(){
+  overviewOn=!overviewOn;
+  if(overviewOn){buildOverview();ov.style.display='block';}
+  else{ov.style.display='none';}
+}
+
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
+  if(e.key && e.key.toLowerCase()==='b' && !e.metaKey && !e.ctrlKey && !e.altKey){
+    e.preventDefault();
+    window.__setLowPowerMode(!window.__lowPowerMode);
+    return;
+  }
+  if(overviewOn)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
+    if(window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+1);
+    return;
+  }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='ArrowUp')go(idx-1);
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(total-1);
+});
+
+let wheelTO=null,wheelAcc=0;
+addEventListener('wheel',e=>{
+  wheelAcc+=e.deltaY+e.deltaX;
+  if(Math.abs(wheelAcc)>50){
+    if(wheelAcc>0 && window.__pipeAdvance && window.__pipeAdvance()){
+      wheelAcc=0;
+    }else{
+      go(idx+(wheelAcc>0?1:-1));wheelAcc=0;
+    }
+  }
+  clearTimeout(wheelTO);wheelTO=setTimeout(()=>wheelAcc=0,150);
+},{passive:true});
+
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{
+  const dx=(e.changedTouches[0].clientX-tx);
+  const dy=(e.changedTouches[0].clientY-ty);
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
+    if(dx<0 && window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+(dx<0?1:-1));
+  }
+},{passive:true});
+
+go(0);
+</script>
+
+
+</body>
+</html>
