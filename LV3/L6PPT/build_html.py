@@ -117,7 +117,15 @@ def run_html(run) -> str:
 
 
 def para_html(para) -> str:
-    inner = "".join(run_html(r) for r in para.runs)
+    from pptx.oxml.ns import qn
+    from pptx.text.text import _Run
+    parts = []
+    for child in para._p:
+        if child.tag == qn("a:br"):
+            parts.append("<br>")
+        elif child.tag == qn("a:r"):
+            parts.append(run_html(_Run(child, para)))
+    inner = "".join(parts)
     if not inner:
         return ""
     align = {PP_ALIGN.CENTER: "center", PP_ALIGN.RIGHT: "right", PP_ALIGN.JUSTIFY: "justify"}.get(
