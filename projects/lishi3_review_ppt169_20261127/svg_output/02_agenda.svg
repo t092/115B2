@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <g id="bg">
+    <rect width="1280" height="720" fill="#F5F0E6"/>
+    <rect x="0" y="0" width="1280" height="8" fill="#A63A2E"/>
+  </g>
+  <g id="header">
+    <rect x="60" y="48" width="5" height="62" rx="2.5" fill="#A63A2E"/>
+    <text x="84" y="82" font-family="KaiTi, Georgia, serif" font-size="34" font-weight="bold" fill="#1F1B16">如何使用這份簡報</text>
+    <text x="84" y="110" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="14" fill="#5A5348" letter-spacing="2">三回 93 題　每頁一題　完整解析</text>
+    <rect x="1010" y="44" width="210" height="66" rx="12" fill="#FBF7EF" stroke="#D8CDB8" stroke-width="1.5"/>
+    <text x="1115" y="74" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="14" fill="#5A5348" text-anchor="middle">每頁固定五段</text>
+    <text x="1115" y="96" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="13" fill="#A63A2E" text-anchor="middle">讀題→排錯→正解→詳解→考點</text>
+  </g>
+  <g id="divider">
+    <line x1="60" y1="150" x2="1220" y2="150" stroke="#D8CDB8" stroke-width="2"/>
+  </g>
+  <g id="timeline">
+    <line x1="132" y1="212" x2="132" y2="588" stroke="#B08A4F" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g id="item-01">
+    <circle cx="132" cy="248" r="26" fill="#A63A2E"/>
+    <text x="132" y="256" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="16" font-weight="bold" fill="#F5F0E6" text-anchor="middle">01</text>
+    <text x="192" y="240" font-family="KaiTi, Georgia, serif" font-size="26" font-weight="bold" fill="#1F1B16">第 4 回　宋元多民族並立的時期</text>
+    <text x="192" y="272" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="15" fill="#5A5348">第三篇 第3章　單題 20・題組 4・進階 7</text>
+    <rect x="1050" y="230" width="170" height="38" rx="19" fill="#FBF7EF" stroke="#A63A2E" stroke-width="1.5"/>
+    <text x="1135" y="255" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="16" font-weight="bold" fill="#A63A2E" text-anchor="middle">31 題</text>
+  </g>
+  <g id="item-02">
+    <circle cx="132" cy="378" r="26" fill="#4A6B5D"/>
+    <text x="132" y="386" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="16" font-weight="bold" fill="#F5F0E6" text-anchor="middle">02</text>
+    <text x="192" y="370" font-family="KaiTi, Georgia, serif" font-size="26" font-weight="bold" fill="#1F1B16">第 5 回　明清時期東亞世界的變動</text>
+    <text x="192" y="402" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="15" fill="#5A5348">第三篇 第4章　單題 20・題組 4・進階 7</text>
+    <rect x="1050" y="360" width="170" height="38" rx="19" fill="#FBF7EF" stroke="#4A6B5D" stroke-width="1.5"/>
+    <text x="1135" y="385" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="16" font-weight="bold" fill="#4A6B5D" text-anchor="middle">31 題</text>
+  </g>
+  <g id="item-03">
+    <circle cx="132" cy="508" r="26" fill="#B08A4F"/>
+    <text x="132" y="516" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="16" font-weight="bold" fill="#F5F0E6" text-anchor="middle">03</text>
+    <text x="192" y="500" font-family="KaiTi, Georgia, serif" font-size="26" font-weight="bold" fill="#1F1B16">第 6 回　第 3～4 章 綜合複習</text>
+    <text x="192" y="532" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="15" fill="#5A5348">第三篇 3～4 章　單題 20・題組 4・進階 7</text>
+    <rect x="1050" y="490" width="170" height="38" rx="19" fill="#FBF7EF" stroke="#B08A4F" stroke-width="1.5"/>
+    <text x="1135" y="515" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="16" font-weight="bold" fill="#B08A4F" text-anchor="middle">31 題</text>
+  </g>
+  <g id="footer">
+    <text x="60" y="698" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="12" fill="#8A8175">八年級歷史（三）・第3～4章・逐題解析</text>
+    <text x="1220" y="698" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="12" fill="#8A8175" text-anchor="end">02 / 99</text>
+  </g>
+</svg>

@@ -1,0 +1,151 @@
+# Execution Lock
+
+## canvas
+- viewBox: 0 0 1280 720
+- format: PPT 16:9
+
+## colors
+- bg: #F5F0E6
+- bg_secondary: #FBF7EF
+- primary: #A63A2E
+- accent: #4A6B5D
+- secondary_accent: #B08A4F
+- text: #1F1B16
+- text_secondary: #5A5348
+- text_tertiary: #8A8175
+- border: #D8CDB8
+- success: #4A6B5D
+- warning: #A63A2E
+- card_ok_bg: #EDF2EE
+- card_ok_text: #2F4A40
+- text_on_dark: #FFFFFF
+
+## typography
+- font_family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif
+- title_family: KaiTi, Georgia, serif
+- emphasis_family: Georgia, KaiTi, serif
+- code_family: Consolas, "Courier New", monospace
+- body: 20
+- title: 34
+- subtitle: 24
+- annotation: 15
+- page_number: 12
+- cover_title: 64
+- section_title: 44
+- watermark: 360
+
+## icons
+- library: tabler-outline
+- stroke_width: 2
+- inventory: book, list-check, circle-check, x, alert-triangle, crown, building-fortress, swords, ship, compass, map-2, target, coin, bulb
+
+## page_charts
+- P02: agenda_list
+
+## page_rhythm
+- P01: anchor
+- P02: anchor
+- P03: anchor
+- P04: dense
+- P05: dense
+- P06: dense
+- P07: dense
+- P08: dense
+- P09: dense
+- P10: dense
+- P11: dense
+- P12: dense
+- P13: dense
+- P14: dense
+- P15: dense
+- P16: dense
+- P17: dense
+- P18: dense
+- P19: dense
+- P20: dense
+- P21: dense
+- P22: dense
+- P23: dense
+- P24: dense
+- P25: dense
+- P26: dense
+- P27: dense
+- P28: dense
+- P29: dense
+- P30: dense
+- P31: dense
+- P32: dense
+- P33: dense
+- P34: dense
+- P35: anchor
+- P36: dense
+- P37: dense
+- P38: dense
+- P39: dense
+- P40: dense
+- P41: dense
+- P42: dense
+- P43: dense
+- P44: dense
+- P45: dense
+- P46: dense
+- P47: dense
+- P48: dense
+- P49: dense
+- P50: dense
+- P51: dense
+- P52: dense
+- P53: dense
+- P54: dense
+- P55: dense
+- P56: dense
+- P57: dense
+- P58: dense
+- P59: dense
+- P60: dense
+- P61: dense
+- P62: dense
+- P63: dense
+- P64: dense
+- P65: dense
+- P66: dense
+- P67: anchor
+- P68: dense
+- P69: dense
+- P70: dense
+- P71: dense
+- P72: dense
+- P73: dense
+- P74: dense
+- P75: dense
+- P76: dense
+- P77: dense
+- P78: dense
+- P79: dense
+- P80: dense
+- P81: dense
+- P82: dense
+- P83: dense
+- P84: dense
+- P85: dense
+- P86: dense
+- P87: dense
+- P88: dense
+- P89: dense
+- P90: dense
+- P91: dense
+- P92: dense
+- P93: dense
+- P94: dense
+- P95: dense
+- P96: dense
+- P97: dense
+- P98: dense
+- P99: breathing
+
+## forbidden
+- Mixing icon libraries
+- rgba()
+- `<style>`, `class`, `<foreignObject>`, `textPath`, `@font-face`, `<animate*>`, `<script>`, `<iframe>`, `<symbol>`+`<use>`
+- `<g opacity>` (set opacity on each child element individually)
+- HTML named entities in text — write raw Unicode; escape XML reserved chars as &amp; &lt; &gt; &quot; &apos;

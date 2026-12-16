@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <g id="bg"><rect width="1280" height="720" fill="#F5F0E6"/><rect x="0" y="0" width="1280" height="10" fill="#4A6B5D"/></g>
+  <g id="decoration">
+    <text x="1240" y="420" font-family="KaiTi, Georgia, serif" font-size="360" font-weight="bold" fill="#A63A2E" fill-opacity="0.06" text-anchor="end">綜</text>
+    <line x1="100" y1="170" x2="100" y2="520" stroke="#A63A2E" stroke-width="4"/>
+  </g>
+  <g id="chapter-label"><text x="140" y="210" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="16" fill="#5A5348" letter-spacing="4">第三篇 3～4 章　｜　第 6 回</text></g>
+  <g id="chapter-title">
+    <text x="140" y="312" font-family="KaiTi, Georgia, serif" font-size="66" font-weight="bold" fill="#1F1B16">第 3～4 章</text>
+    <text x="140" y="392" font-family="KaiTi, Georgia, serif" font-size="66" font-weight="bold" fill="#A63A2E">綜合複習</text>
+  </g>
+  <g id="chapter-sub"><text x="140" y="452" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="22" fill="#4A6B5D">31 題　｜　單題 20・題組 4・進階 7</text></g>
+  <g id="footer">
+    <text x="140" y="650" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="13" fill="#8A8175">宋元 × 明清　跨章整合</text>
+    <text x="1220" y="698" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="12" fill="#8A8175" text-anchor="end">67 / 99</text>
+  </g>
+</svg>

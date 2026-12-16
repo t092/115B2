@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <g id="bg"><rect width="1280" height="720" fill="#F5F0E6"/><rect x="0" y="0" width="1280" height="10" fill="#A63A2E"/></g>
+  <g id="decoration"><circle cx="1100" cy="560" r="150" fill="#A63A2E" fill-opacity="0.05"/></g>
+  <g id="title">
+    <text x="100" y="200" font-family="KaiTi, Georgia, serif" font-size="28" fill="#4A6B5D" letter-spacing="4">考前最後掃描</text>
+    <text x="100" y="292" font-family="KaiTi, Georgia, serif" font-size="62" font-weight="bold" fill="#1F1B16">帶走這三條線</text>
+    <line x1="100" y1="322" x2="620" y2="322" stroke="#B08A4F" stroke-width="3"/>
+  </g>
+  <g id="line-1">
+    <text x="100" y="400" font-family="KaiTi, Georgia, serif" font-size="36" font-weight="bold" fill="#A63A2E">政權更迭</text>
+    <text x="330" y="400" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="20" fill="#1F1B16">遼、金、宋、元到明清，誰取代誰、誰滅了誰。</text>
+  </g>
+  <g id="line-2">
+    <text x="100" y="472" font-family="KaiTi, Georgia, serif" font-size="36" font-weight="bold" fill="#4A6B5D">民族關係</text>
+    <text x="330" y="472" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="20" fill="#1F1B16">四等人制、和戰、朝貢與統治手段。</text>
+  </g>
+  <g id="line-3">
+    <text x="100" y="544" font-family="KaiTi, Georgia, serif" font-size="36" font-weight="bold" fill="#B08A4F">經濟文化</text>
+    <text x="330" y="544" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="20" fill="#1F1B16">理學、市舶司、三大發明、專業市鎮與白銀。</text>
+  </g>
+  <g id="footer">
+    <text x="100" y="650" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="13" fill="#8A8175">把題目還原成概念，考場上就不怕換個問法。</text>
+    <text x="1220" y="698" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="12" fill="#8A8175" text-anchor="end">99 / 99</text>
+  </g>
+</svg>

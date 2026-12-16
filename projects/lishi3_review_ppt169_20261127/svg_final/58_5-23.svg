@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <g id="bg"><rect width="1280" height="720" fill="#F5F0E6" /><rect x="0" y="0" width="1280" height="8" fill="#A63A2E" /></g>
+  <g id="header">
+    <text x="60" y="54" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="14" fill="#5A5348" letter-spacing="2">第 5 回・題組</text>
+    <text x="60" y="96" font-family="KaiTi, Georgia, serif" font-size="34" font-weight="bold" fill="#A63A2E">第 3 題</text>
+    <path fill="#A63A2E" d="M1086,42 H1208 A12,12 0 0 1 1220,54 V84 A12,12 0 0 1 1208,96 H1086 A12,12 0 0 1 1074,84 V54 A12,12 0 0 1 1086,42 Z" />
+    <text x="1147" y="79" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="24" font-weight="bold" fill="#F5F0E6" text-anchor="middle">答案 B</text>
+  </g>
+  <g id="divider"><line x1="60" y1="118" x2="1220" y2="118" stroke="#D8CDB8" stroke-width="2" /></g>
+  <g id="stem">
+    <text font-size="20" fill="#1F1B16" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" x="60" y="160">國立臺灣歷史博物館舉辦「鄭和下西洋六百周年特展」。上述的「西洋」指的是圖(四)中何地？</text></g>
+  <g id="option-a">
+    <path fill="#FBF7EF" stroke="#D8CDB8" stroke-width="1.5" d="M72,268 H608 A12,12 0 0 1 620,280 V324 A12,12 0 0 1 608,336 H72 A12,12 0 0 1 60,324 V280 A12,12 0 0 1 72,268 Z" />
+    <circle cx="94" cy="302" r="18" fill="#F5F0E6" stroke="#D8CDB8" stroke-width="1.5" />
+    <text x="94" y="309" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="18" font-weight="bold" fill="#5A5348" text-anchor="middle">A</text>
+    <text x="126" y="309" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="19" fill="#1F1B16">甲</text>
+  </g>
+  <g id="option-b">
+    <path fill="#EDF2EE" stroke="#4A6B5D" stroke-width="2" d="M672,268 H1208 A12,12 0 0 1 1220,280 V324 A12,12 0 0 1 1208,336 H672 A12,12 0 0 1 660,324 V280 A12,12 0 0 1 672,268 Z" />
+    <circle cx="694" cy="302" r="18" fill="#4A6B5D" stroke="#4A6B5D" stroke-width="1.5" />
+    <text x="694" y="309" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">B</text>
+    <text x="726" y="309" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="19" font-weight="bold" fill="#2F4A40">乙</text>
+    
+  <g transform="translate(1178.0, 290.0)" fill="none" stroke="#4A6B5D" stroke-width="2">
+    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+    <path d="M9 12l2 2l4 -4" />
+  </g>
+  </g>
+  <g id="option-c">
+    <path fill="#FBF7EF" stroke="#D8CDB8" stroke-width="1.5" d="M72,348 H608 A12,12 0 0 1 620,360 V404 A12,12 0 0 1 608,416 H72 A12,12 0 0 1 60,404 V360 A12,12 0 0 1 72,348 Z" />
+    <circle cx="94" cy="382" r="18" fill="#F5F0E6" stroke="#D8CDB8" stroke-width="1.5" />
+    <text x="94" y="389" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="18" font-weight="bold" fill="#5A5348" text-anchor="middle">C</text>
+    <text x="126" y="389" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="19" fill="#1F1B16">丙</text>
+  </g>
+  <g id="option-d">
+    <path fill="#FBF7EF" stroke="#D8CDB8" stroke-width="1.5" d="M672,348 H1208 A12,12 0 0 1 1220,360 V404 A12,12 0 0 1 1208,416 H672 A12,12 0 0 1 660,404 V360 A12,12 0 0 1 672,348 Z" />
+    <circle cx="694" cy="382" r="18" fill="#F5F0E6" stroke="#D8CDB8" stroke-width="1.5" />
+    <text x="694" y="389" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="18" font-weight="bold" fill="#5A5348" text-anchor="middle">D</text>
+    <text x="726" y="389" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="19" fill="#1F1B16">丁</text>
+  </g>
+  <g id="explain">
+    <path fill="#FBF7EF" stroke="#D8CDB8" stroke-width="1.5" d="M72,452 H1208 A12,12 0 0 1 1220,464 V598 A12,12 0 0 1 1208,610 H72 A12,12 0 0 1 60,598 V464 A12,12 0 0 1 72,452 Z" />
+    <path fill="#4A6B5D" d="M63,452 H63 A3,3 0 0 1 66,455 V607 A3,3 0 0 1 63,610 H63 A3,3 0 0 1 60,607 V455 A3,3 0 0 1 63,452 Z" />
+    <text x="84" y="486" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="15" font-weight="bold" fill="#4A6B5D" letter-spacing="2">詳解</text>
+    <text font-size="17" fill="#1F1B16" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" x="84" y="522">鄭和下西洋所指「西洋」為今東南亞、印度洋一帶。</text><path fill="#4A6B5D" d="M1086,560 H1204 A16,16 0 0 1 1220,576 V576 A16,16 0 0 1 1204,592 H1086 A16,16 0 0 1 1070,576 V576 A16,16 0 0 1 1086,560 Z" />
+    <text x="1145.0" y="581" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="14" fill="#FFFFFF" text-anchor="middle">考點：鄭和下西洋航路</text>
+  </g>
+  <g id="footer">
+    <text x="60" y="698" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="12" fill="#8A8175">八年級歷史（三）・第3～4章・逐題解析</text>
+    <text x="1220" y="698" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="12" fill="#8A8175" text-anchor="end">58 / 99</text>
+  </g>
+</svg>

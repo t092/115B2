@@ -11,12 +11,39 @@ import re
 from pathlib import Path
 
 from pptx import Presentation
+from PIL import Image
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Emu
 
 ROOT = Path(__file__).parent
-PPTX = ROOT.parent / "清末變局_教學簡報" / "教學版" / "清末變局與社會文化的變遷_教學版.pptx"
+PPTX = ROOT.parent / "清末變局_教學簡報" / "清末變局與社會文化的變遷_教學版.pptx"
+WEBGEN = ROOT.parent / "assets" / "web_gen"
+
+# Images that carried a textbook figure number are replaced in the web edition
+# with original illustrations; they are inserted in shape order per slide.
+OVERRIDES = {
+    13: ["13_throne.png"],
+    16: ["16_twoface.png"],
+    20: ["20_dinner.png"],
+    21: ["21_cinema.png"],
+    22: ["22a_newspaper.png", "22b_journal.png"],
+    24: ["24_women.png"],
+    26: ["26_soda.png"],
+    27: ["27_bund.png"],
+}
+_OVR_QUEUE = []
+
+RUN_REPLACEMENTS = {
+    "聯軍將領坐在皇權象徵的龍椅上（課本圖3-6-4）": "示意圖：聯軍將領坐上紫禁城龍椅",
+    "1907 年報刊漫畫：口稱立憲、心懷專制（課本圖3-6-5）": "示意圖：清廷口稱立憲、心懷專制",
+    "飛影閣畫報〈別饒風味〉：番菜館吃西餐（圖3-6-6）": "示意圖：清末仕女在西式餐館吃西餐",
+    "電影院與咖啡館（哈爾濱，圖3-6-8）": "示意圖：清末城市的電影院與咖啡館",
+    "申報（左）、萬國公報（右）　課本圖3-6-9、3-6-10": "示意圖：清末報刊（左：新聞報紙；右：介紹世界局勢的刊物）",
+    "1909年〈女界之過去現在將來〉寓意畫（圖3-6-11）": "示意圖：清末婦女角色的轉變",
+    "屈臣氏「荷蘭水」廣告（課本圖3-6-12）": "示意圖：通商口岸的「荷蘭水」（汽水）",
+    "20世紀初期，受到西方文明影響的上海（課本第133頁）": "示意圖：20世紀初期的上海外灘",
+}
 ASSETS = ROOT / "assets"
 OUT = ROOT / "index.html"
 
@@ -68,7 +95,8 @@ def radius_of(shape) -> float:
 
 
 def run_html(run) -> str:
-    text = run.text.replace("\x0b", "<br>").replace("\n", "<br>")
+    raw = RUN_REPLACEMENTS.get(run.text, run.text)
+    text = raw.replace("\x0b", "<br>").replace("\n", "<br>")
     if not text:
         return ""
     text = html.escape(text).replace("&lt;br&gt;", "<br>")
@@ -151,13 +179,22 @@ def eyebrow_of(slide):
 
 
 def export_picture(shape, slide_no: int, index: int) -> str:
+    w, h = px(shape.width), px(shape.height)
+    if _OVR_QUEUE:
+        src = WEBGEN / _OVR_QUEUE.pop(0)
+        name = f"s{slide_no:02d}_web{index}.png"
+        Image.open(src).convert("RGB").save(ASSETS / name, "PNG")
+        return (
+            f'<div class="pic" style="left:{px(shape.left)}px;top:{px(shape.top)}px;'
+            f'width:{w}px;height:{h}px;background-image:url(\'assets/{name}\');'
+            f'background-size:cover;background-position:center;background-repeat:no-repeat"></div>'
+        )
     image = shape.image
     ext = image.ext or "png"
     name = f"s{slide_no:02d}_{index}.{ext}"
     path = ASSETS / name
     path.write_bytes(image.blob)
     l, t, r, b = (shape.crop_left, shape.crop_top, shape.crop_right, shape.crop_bottom)
-    w, h = px(shape.width), px(shape.height)
     if any([l, t, r, b]):
         bw = w / max(0.01, (1 - l - r))
         bh = h / max(0.01, (1 - t - b))
@@ -211,6 +248,7 @@ def build():
     slides_html = []
     toc = []
     for n, slide in enumerate(prs.slides, 1):
+        _OVR_QUEUE[:] = list(OVERRIDES.get(n, []))
         shapes = []
         for i, shape in enumerate(slide.shapes):
             try:
@@ -236,9 +274,9 @@ def build():
     def chapter(n):
         if n <= 2:
             return "開場｜全章地圖"
-        if n <= 14:
-            return "第一節｜政治變局"
-        return "第二節｜城市與社會文化"
+        if n <= 18:
+            return "第一節｜甲午戰爭後的變局"
+        return "第二節｜城市風貌與社會文化"
 
     groups = []
     for item in toc:
@@ -335,7 +373,7 @@ def build():
 <aside>
   <div class="brand">第三篇 · 第六章</div>
   <div class="brand-title">清末變局<br>與社會文化變遷</div>
-  <div class="brand-sub">23 頁 · 兩節課 · 點目錄跳頁</div>
+  <div class="brand-sub">28 頁 · 兩節課 · 點目錄跳頁<br>部分圖片為示意圖</div>
   {toc_html}
 </aside>
 <main>

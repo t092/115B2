@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <g id="bg"><rect width="1280" height="720" fill="#F5F0E6"/><rect x="0" y="0" width="1280" height="8" fill="#A63A2E"/></g>
+  <g id="header">
+    <text x="60" y="54" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="14" fill="#5A5348" letter-spacing="2">第 5 回・單題</text>
+    <text x="60" y="96" font-family="KaiTi, Georgia, serif" font-size="34" font-weight="bold" fill="#A63A2E">第 4 題</text>
+    <rect x="1074" y="42" width="146" height="54" rx="12" fill="#A63A2E"/>
+    <text x="1147" y="79" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="24" font-weight="bold" fill="#F5F0E6" text-anchor="middle">答案 A</text>
+  </g>
+  <g id="divider"><line x1="60" y1="118" x2="1220" y2="118" stroke="#D8CDB8" stroke-width="2"/></g>
+  <g id="stem">
+    <text x="60" y="160" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="20" fill="#1F1B16">
+      <tspan x="60" dy="0">西方傳教士在華傳教期間，將中國經典和庭園藝術西傳歐洲，形成歐洲的「中國熱」。圖(一)是 17 世紀西方書</tspan>
+      <tspan x="60" dy="31">籍中的孔子像，說明下列哪一學說經典西傳？</tspan>
+    </text>
+  </g>
+  <g id="option-a">
+    <rect x="60" y="268" width="560" height="68" rx="12" fill="#EDF2EE" stroke="#4A6B5D" stroke-width="2"/>
+    <circle cx="94" cy="302" r="18" fill="#4A6B5D" stroke="#4A6B5D" stroke-width="1.5"/>
+    <text x="94" y="309" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="18" font-weight="bold" fill="#FFFFFF" text-anchor="middle">A</text>
+    <text x="126" y="309" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="19" font-weight="bold" fill="#2F4A40">儒家</text>
+    <use data-icon="tabler-outline/circle-check" x="578" y="290" width="24" height="24" fill="#4A6B5D" stroke-width="2"/>
+  </g>
+  <g id="option-b">
+    <rect x="660" y="268" width="560" height="68" rx="12" fill="#FBF7EF" stroke="#D8CDB8" stroke-width="1.5"/>
+    <circle cx="694" cy="302" r="18" fill="#F5F0E6" stroke="#D8CDB8" stroke-width="1.5"/>
+    <text x="694" y="309" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="18" font-weight="bold" fill="#5A5348" text-anchor="middle">B</text>
+    <text x="726" y="309" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="19" fill="#1F1B16">道家</text>
+  </g>
+  <g id="option-c">
+    <rect x="60" y="348" width="560" height="68" rx="12" fill="#FBF7EF" stroke="#D8CDB8" stroke-width="1.5"/>
+    <circle cx="94" cy="382" r="18" fill="#F5F0E6" stroke="#D8CDB8" stroke-width="1.5"/>
+    <text x="94" y="389" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="18" font-weight="bold" fill="#5A5348" text-anchor="middle">C</text>
+    <text x="126" y="389" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="19" fill="#1F1B16">墨家</text>
+  </g>
+  <g id="option-d">
+    <rect x="660" y="348" width="560" height="68" rx="12" fill="#FBF7EF" stroke="#D8CDB8" stroke-width="1.5"/>
+    <circle cx="694" cy="382" r="18" fill="#F5F0E6" stroke="#D8CDB8" stroke-width="1.5"/>
+    <text x="694" y="389" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="18" font-weight="bold" fill="#5A5348" text-anchor="middle">D</text>
+    <text x="726" y="389" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="19" fill="#1F1B16">法家</text>
+  </g>
+  <g id="explain">
+    <rect x="60" y="452" width="1160" height="158" rx="12" fill="#FBF7EF" stroke="#D8CDB8" stroke-width="1.5"/>
+    <rect x="60" y="452" width="6" height="158" rx="3" fill="#4A6B5D"/>
+    <text x="84" y="486" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="15" font-weight="bold" fill="#4A6B5D" letter-spacing="2">詳解</text>
+    <text x="84" y="522" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="17" fill="#1F1B16">
+      <tspan x="84" dy="0">孔子為儒家代表，傳教士將儒家經典譯介至歐洲。</tspan>
+    </text>
+    <rect x="1070" y="560" width="150" height="32" rx="16" fill="#4A6B5D"/>
+    <text x="1145.0" y="581" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="14" fill="#FFFFFF" text-anchor="middle">考點：儒家西傳</text>
+  </g>
+  <g id="footer">
+    <text x="60" y="698" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="12" fill="#8A8175">八年級歷史（三）・第3～4章・逐題解析</text>
+    <text x="1220" y="698" font-family="'Microsoft YaHei', 'PingFang SC', Arial, sans-serif" font-size="12" fill="#8A8175" text-anchor="end">39 / 99</text>
+  </g>
+</svg>
